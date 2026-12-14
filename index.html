@@ -96,6 +96,38 @@ body.focusing.sleeping .sleep-z {display:block}
   body.focusing.sleeping .clock {font-size:min(15vw,14dvh,8rem)}
   #pauseActions {margin-top:3px}
 }
+.time-setting-label {display:block;font-weight:800;font-size:.83rem;margin:0 0 5px}
+.time-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.time-pair .time-setting {min-width:0}
+.time-pair .duration {gap:4px}
+.time-pair .duration input {min-width:0}
+.time-pair .presets {gap:4px}
+.time-pair .presets button {min-width:0}
+@media (min-width:441px) and (max-width:540px){#sessionSettings,#sessionSettings+.card {grid-column:1/-1}}
+#pauseLinks {display:flex;align-items:center;justify-content:center;gap:12px}
+#pauseSettings {display:inline-block;min-height:34px;padding:9px 8px;color:#b6b6b6;font-size:.78rem;text-underline-offset:3px}
+#pauseSettings:focus-visible {outline:2px solid #fff;outline-offset:3px}
+#backToPause {margin:12px 0 0;width:100%;border-radius:10px}
+
+/* Four independently rigged paws, alternating diagonal pairs. */
+.walker-leg,.walker-head,.walker-tail {transform-box:view-box}
+.walker-leg {transform-origin:var(--joint)}
+.walker-head {transform-origin:var(--neck)}
+.pet-wrap.forage .walker-leg {animation:pet-step var(--stride,.78s) ease-in-out infinite}
+.pet-wrap.forage .walker-leg.phase-b {animation-delay:calc(var(--stride,.78s) / -2)}
+.pet-wrap.forage .walker-rig {animation:pet-bob calc(var(--stride,.78s) / 2) ease-in-out infinite}
+.pet-wrap.forage .walker-tail {animation:pet-tail var(--stride,.78s) ease-in-out infinite}
+body.focusing .pet-wrap.peck-hit svg.walker {animation:none}
+body.focusing .pet-wrap.peck-hit .walker-head {animation:pet-nibble .47s ease-in-out 1}
+@keyframes pet-step {
+  0%,100%{transform:rotate(-16deg)}
+  44%{transform:rotate(18deg)}
+  66%{transform:translateY(-4px) rotate(6deg)}
+  84%{transform:translateY(-3px) rotate(-10deg)}
+}
+@keyframes pet-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
+@keyframes pet-tail {0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
+@keyframes pet-nibble {0%,100%{transform:rotate(0)}41%{transform:translateY(3px) rotate(13deg)}}
 </style>
 </head>
 <body>
@@ -126,13 +158,17 @@ body.focusing.sleeping .sleep-z {display:block}
 <p class="status" id="status" role="status">Gà con đang đợi nở.</p>
 <div class="clock" id="clock" role="timer" aria-label="Thời gian còn lại">25:00</div>
 <div class="progress" id="progress" role="progressbar" aria-label="Tiến độ phiên" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-<div id="pauseActions" hidden><button type="button" id="continueRun">Tiếp phiên</button><button type="button" id="startRest">Nghỉ</button></div>
-<a id="pausePet" href="#view-pets" hidden>Đổi pet</a><span class="sr" id="pauseHint" role="status"></span>
+<div id="pauseActions" hidden><button type="button" id="continueRun">Tiếp phiên</button><button type="button" id="startRest">Nghỉ 5 phút</button></div>
+<div id="pauseLinks" hidden><a id="pausePet" href="#view-pets">Đổi pet</a><a id="pauseSettings" href="#sessionSettings">Thiết lập</a></div><span class="sr" id="pauseHint" role="status"></span>
 <button type="button" class="primary" id="start">Bắt đầu tập trung</button>
 <div class="sliderbox" id="sliderbox" hidden><div class="slider-shell" id="sliderShell"><div class="slider-fill"></div><div class="slider-label">Trượt để bỏ cuộc</div><input id="give" type="range" min="0" max="100" value="0" aria-label="Trượt để bỏ cuộc" aria-describedby="giveHint"></div><span id="giveHint" class="sr">Kéo tới cuối hoặc nhấn Enter để mở xác nhận.</span></div>
 <p class="stage-note" id="stageNote">Chỉ phiên hoàn thành mới được tính.</p></div>
 <aside class="side" aria-label="Thiết lập và số liệu">
-<section class="card"><span class="tag">Thiết lập</span><h2>Phiên của anh</h2><label for="minutes" class="sr">Số phút tập trung, từ 5 đến 120</label><div class="duration"><input type="number" inputmode="numeric" id="minutes" value="25" min="5" max="120" step="1"><span>phút</span></div><div class="presets" aria-label="Thời lượng nhanh"><button type="button" data-min="15">15</button><button type="button" data-min="25" aria-pressed="true">25</button><button type="button" data-min="50">50</button></div><label class="audio-label" for="sound">Âm nền tùy chọn</label><select id="sound"><option value="off">Tắt âm nền</option><option value="rain">Mưa nhẹ</option><option value="waves">Sóng chậm</option><option value="white">Nhiễu trắng</option></select><p class="muted" id="audioNote">Chuông báo hết phiên bật sau khi nhấn bắt đầu.</p></section>
+<section class="card" id="sessionSettings"><span class="tag">Thiết lập</span><h2>Phiên của anh</h2><div class="time-pair"><div class="time-setting"><label for="minutes" class="time-setting-label">Tập trung</label><div class="duration"><input type="number" inputmode="numeric" id="minutes" value="25" min="5" max="120" step="1"><span>phút</span></div><div class="presets" aria-label="Thời lượng nhanh"><button type="button" data-min="15">15</button><button type="button" data-min="25" aria-pressed="true">25</button><button type="button" data-min="50">50</button></div></div><div class="time-setting">
+<label for="restMinutes" class="time-setting-label">Nghỉ</label>
+<div class="duration"><input type="number" inputmode="numeric" id="restMinutes" value="5" min="1" max="60" step="1"><span>phút</span></div>
+<div class="presets" role="group" aria-label="Thời gian nghỉ nhanh"><button type="button" data-rest-min="5" aria-pressed="true">5</button><button type="button" data-rest-min="10" aria-pressed="false">10</button><button type="button" data-rest-min="15" aria-pressed="false">15</button></div>
+</div></div><label class="audio-label" for="sound">Âm nền tùy chọn</label><select id="sound"><option value="off">Tắt âm nền</option><option value="rain">Mưa nhẹ</option><option value="waves">Sóng chậm</option><option value="white">Nhiễu trắng</option></select><p class="muted" id="audioNote">Chuông báo hết phiên bật sau khi nhấn bắt đầu.</p><button type="button" id="backToPause" class="outline" hidden>Về màn nghỉ</button></section>
 <section class="card"><span class="tag">Nhật ký</span><h2>Tiến độ của anh</h2><div class="snapshot"><span>Phiên hôm nay</span><b id="quickToday">0</b></div><div class="snapshot"><span>Tổng phút tập trung</span><b id="quickTotal">0</b></div><div class="snapshot"><span>Chuỗi ngày</span><b id="quickStreak">0 ngày</b></div></section>
 </aside></div></section>
 <section id="view-pets" aria-labelledby="petsTitle" hidden><div class="intro"><div class="kicker"><i class="dot"></i> Bộ sưu tập</div><h1 id="petsTitle" tabindex="-1">Chọn bạn đồng hành.</h1><p id="petCaption">Hoàn thành thêm phiên để mở bạn mới.</p></div><div class="pet-grid" id="petGrid"></div></section>
@@ -142,17 +178,18 @@ body.focusing.sleeping .sleep-z {display:block}
 <div id="confirmBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc" hidden><div class="card"><span class="tag">Khoan đã</span><h2 id="confirmTitle">Bỏ phiên này?</h2><p id="confirmDesc" class="muted">Phiên chưa hoàn thành sẽ không được tính vào nhật ký.</p><div class="sheet-actions"><button type="button" class="primary" id="keep">Tiếp tục tập trung</button><button type="button" class="outline" id="quit">Bỏ phiên</button></div></div></div>
 <script>
 "use strict";
-const PETS=[{"id":"chick","name":"Gà con","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"chick\" fill=\"#111\"><path d=\"M40 127q-13-6-17-25 14 1 27 8 4-13 18-19-7-11-4-24 4-19 24-23 19-5 34 8 9 8 9 21l20 9-19 10q0 34-37 43-34 8-55-8Z\"/><path d=\"m87 46-3-16 15 12 10-13 5 18M70 136v11m24-12v12\" fill=\"none\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"112\" cy=\"71\" r=\"5\" fill=\"white\"/><path d=\"M63 111q13 12 28 1\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"gold","name":"Gà vàng","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"gold\" fill=\"#111\"><path d=\"M30 118q-13-10-14-32 21 1 33 18 9-12 24-20-8-14-1-27 7-16 23-17 23-1 31 18l20 7-20 12q-2 8 2 17 20 38-27 45-42 8-71-21Z\"/><path d=\"m84 46-7-14 13 5 6-15 9 14 10-6-2 19\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"111\" cy=\"62\" r=\"5\" fill=\"white\"/><path d=\"m73 111 7 3m9-11 8 4m0 14 7 3\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M69 138v10m29-8v8\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"},{"id":"cat","name":"Mèo","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"cat\" fill=\"#111\"><path d=\"M42 78 38 32q14 0 31 20 17-6 34 0 15-18 29-20l-4 46q12 18 3 34-9 19-48 20-37 0-47-19-9-17 6-35Z\"/><path d=\"M49 119q-19 10-30-1-9-8-3-17\" fill=\"none\" stroke=\"#111\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M57 88q5-6 10 0m27 0q5-6 10 0m-28 12 5 4 5-4m-28 3-13-3m58 3 13-3\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"dog","name":"Chó","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dog\" fill=\"#111\"><path d=\"M57 46q24-15 54 0 27 11 41 46 6 15-8 17-12 2-24-14 17 36-12 42-20 5-48 0-25-6-17-42-12 14-25 13-13-2-7-17 12-32 46-45Z\"/><ellipse cx=\"83\" cy=\"101\" rx=\"25\" ry=\"18\" fill=\"white\"/><path d=\"M76 95q7-5 14 0l-7 8Z\"/><circle cx=\"60\" cy=\"77\" r=\"4\" fill=\"white\"/><circle cx=\"107\" cy=\"77\" r=\"4\" fill=\"white\"/><path d=\"M78 112q5 4 11 0\" fill=\"none\" stroke=\"#111\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"rabbit","name":"Thỏ","u":1,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"rabbit\" fill=\"#111\"><path d=\"M56 69Q34 24 52 19q18-5 27 47h15q1-48 19-47 18 2 7 53 21 11 20 34-2 35-54 35-49 0-53-32-2-23 23-40Z\"/><path d=\"m54 30 10 31m49-31-7 32\" stroke=\"white\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"66\" cy=\"100\" r=\"4\" fill=\"white\"/><circle cx=\"106\" cy=\"100\" r=\"4\" fill=\"white\"/><path d=\"m82 108 4 4 4-4m-4 4q-5 7-11 4m11-4q5 7 11 4\" stroke=\"white\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/></svg>"},{"id":"bear","name":"Gấu","u":2,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"bear\" fill=\"#111\"><path d=\"M37 60a17 17 0 1 1 25-17q22-7 44 0a17 17 0 1 1 25 17q20 17 16 43-6 37-63 37-53 0-62-32-7-27 15-48Z\"/><ellipse cx=\"84\" cy=\"106\" rx=\"24\" ry=\"18\" fill=\"white\"/><path d=\"M77 99q7-4 14 0-3 7-7 7t-7-7Z\"/><path d=\"M84 105v6\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"58\" cy=\"84\" r=\"4\" fill=\"white\"/><circle cx=\"110\" cy=\"84\" r=\"4\" fill=\"white\"/></svg>"},{"id":"fox","name":"Cáo","u":3,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"fox\" fill=\"#111\"><path d=\"M34 99 25 34q23 5 47 21h26q21-16 47-21l-10 65-51 39Z\"/><path d=\"M32 91q32-3 52 27 20-29 53-27l-53 47Z\" fill=\"white\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"m76 117 8 9 8-9Z\"/><path d=\"m50 85 13 4m44 0 13-4m-80-34 21 15m71-15-21 15\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"penguin","name":"Chim cánh cụt","u":4,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"penguin\" fill=\"#111\"><path d=\"M45 89q1-57 40-57 41 0 43 57 20 12 22 32-9 8-23-3-3 19-42 22-34 0-42-21-12 10-25 3 3-18 27-33Z\"/><path d=\"M58 90q0-15 14-17 8-1 13 7 6-8 14-7 14 1 15 17 5 39-28 39-31 0-28-39Z\" fill=\"white\"/><path d=\"m77 92 8 7 8-7Z\"/><circle cx=\"70\" cy=\"62\" r=\"4\" fill=\"white\"/><circle cx=\"100\" cy=\"62\" r=\"4\" fill=\"white\"/><path d=\"m66 136-9 10m45-10 10 10\" stroke=\"#111\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"},{"id":"turtle","name":"Rùa","u":5,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"turtle\" fill=\"#111\"><path d=\"M16 117q-4-7 5-10l21-9q6-35 42-37 35-2 47 28 8-15 21-9 14 7 10 20-4 11-22 13-8 18-26 18H44q-14-1-16-12Z\"/><path d=\"m49 126-6 12m69-12 6 12\" stroke=\"#111\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M46 105q39 8 77-4M62 78l12 27m28-31-4 33\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"149\" cy=\"91\" r=\"3.5\" fill=\"white\"/></svg>"},{"id":"fish","name":"Cá","u":7,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"fish\" fill=\"#111\"><path d=\"M47 91q22-27 49-25l14-17 3 23q24 7 38 28-28 34-65 28-23-3-39-21L18 124V74Z\"/><circle cx=\"126\" cy=\"95\" r=\"5\" fill=\"white\"/><path d=\"M101 85q-8 15 0 28m-30-7q9 7 17 1\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"139\" cy=\"53\" r=\"5\" fill=\"none\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"151\" cy=\"37\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"3\"/></svg>"},{"id":"dino","name":"Khủng long","u":9,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dino\" fill=\"#111\"><path d=\"M24 99q18 16 35 8l13-16 6-29q1-24 26-26 24-1 43 15v24q-8 11-36 8l-4 18 20 6-4 8-24-4-5 15 5 12H82l-4-13-11 2-4 12H47l6-18q-24-4-29-22Z\"/><circle cx=\"119\" cy=\"56\" r=\"4\" fill=\"white\"/><path d=\"M124 70h17m-39 27 13 4\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"m66 104-8-14 17 4m0-10-9-16 13 4\" stroke=\"#111\" stroke-width=\"4\"/></svg>"},{"id":"dragon","name":"Rồng","u":12,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dragon\" fill=\"#111\"><path d=\"M30 119q-12-10-8-23 10 9 22 10l15-17-6-31q24 3 39 23l5-16-5-28 16 13 9-21 6 24q23 5 31 22l-16 11 9 9q-8 12-24 7 2 26-20 34-42 15-73-17Z\"/><path d=\"M60 68q21 12 25 29-12-5-21 0m45 13q-5 12-20 13m35-46h11\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"124\" cy=\"66\" r=\"4.5\" fill=\"white\"/><path d=\"m141 97 9 2-6 5\" fill=\"white\"/></svg>"}];
+const PETS=[{"id":"chick","name":"Gà con","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"chick\" fill=\"#111\"><path d=\"M40 127q-13-6-17-25 14 1 27 8 4-13 18-19-7-11-4-24 4-19 24-23 19-5 34 8 9 8 9 21l20 9-19 10q0 34-37 43-34 8-55-8Z\"/><path d=\"m87 46-3-16 15 12 10-13 5 18M70 136v11m24-12v12\" fill=\"none\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"112\" cy=\"71\" r=\"5\" fill=\"white\"/><path d=\"M63 111q13 12 28 1\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"},{"id":"gold","name":"Gà vàng","u":0,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"gold\" fill=\"#111\"><path d=\"M30 118q-13-10-14-32 21 1 33 18 9-12 24-20-8-14-1-27 7-16 23-17 23-1 31 18l20 7-20 12q-2 8 2 17 20 38-27 45-42 8-71-21Z\"/><path d=\"m84 46-7-14 13 5 6-15 9 14 10-6-2 19\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"111\" cy=\"62\" r=\"5\" fill=\"white\"/><path d=\"m73 111 7 3m9-11 8 4m0 14 7 3\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M69 138v10m29-8v8\" stroke=\"#111\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>"},{"id":"cat","name":"Mèo","u":0,"svg":"<svg class=\"walker\" viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"cat\" fill=\"currentColor\" style=\"color:#111;--stride:.78s\"><g class=\"walker-rig\"><path class=\"walker-tail\" d=\"M50 99c-19 0-31-9-31-22 0-13 11-20 18-15 4 3 2 10-3 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"8\" stroke-linecap=\"round\" style=\"transform-origin:48px 98px\"/><g class=\"walker-leg phase-a\" data-leg=\"far-rear\" style=\"--joint:62px 102px\"><path d=\"M60 100q4 13 0 23l3 8h11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"8.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"far-front\" style=\"--joint:114px 101px\"><path d=\"M114 97q-1 15 4 23l3 11h11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"8.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M38 94c6-14 19-19 34-16l22 4c9 1 16-3 23-12l11 16c-6 22-18 34-41 33l-32-1c-13-1-21-11-17-24Z\"/><g class=\"walker-head\" style=\"--neck:117px 88px\"><path d=\"M103 79c1-9 4-14 10-17l-1-23c10 4 17 8 22 17l12-11 3 19c4 3 7 7 8 12l6 4c2 2 0 6-4 9l-12 4c-5 9-21 12-32 6-10-5-14-13-12-20Z\"/><path d=\"m119 48 8 10\" stroke=\"white\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"146\" cy=\"74\" r=\"3.5\" fill=\"white\"/><path d=\"m150 84 7-1m-7 5 6 1\" fill=\"none\" stroke=\"white\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"near-rear\" style=\"--joint:51px 102px\"><path d=\"M49 101q6 12-1 24l-3 11h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"8.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-a\" data-leg=\"near-front\" style=\"--joint:101px 101px\"><path d=\"M98 100q3 12 0 24l-2 12h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"8.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></svg>"},{"id":"dog","name":"Chó","u":0,"svg":"<svg class=\"walker\" viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dog\" fill=\"currentColor\" style=\"color:#111;--stride:.69s\"><g class=\"walker-rig\"><path d=\"M47 99c-19-2-27-14-30-24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linecap=\"round\"/><g class=\"walker-leg phase-a\" data-leg=\"far-rear\" style=\"--joint:62px 102px\"><path d=\"M60 99l-5 22 2 13h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"far-front\" style=\"--joint:121px 103px\"><path d=\"M115 100l1 20 3 14h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M35 100c3-16 15-23 30-21l35 3c11-1 17-8 23-15l14 20c-3 17-14 27-29 29l-50 1c-14 0-25-5-23-17Z\"/><g class=\"walker-head\" style=\"--neck:120px 85px\"><path d=\"M108 68c5-12 16-17 29-13 6 3 12 8 15 16l13 2c3 1 3 11-1 14l-24 7c-6 4-13 7-23 2-11-6-13-18-9-28Z\"/><path d=\"M120 63q-14 2-17 15l3 15q4 7 11 2l10-20q3-10-7-12Z\" stroke=\"white\" stroke-width=\"1.4\"/><circle cx=\"140\" cy=\"70\" r=\"3\" fill=\"white\"/><path d=\"M154 81h9m-15 7 10-2\" stroke=\"white\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"near-rear\" style=\"--joint:45px 103px\"><path d=\"M44 101l4 16-7 17h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-a\" data-leg=\"near-front\" style=\"--joint:102px 102px\"><path d=\"M98 101l1 21-3 13h15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></svg>"},{"id":"rabbit","name":"Thỏ","u":1,"svg":"<svg class=\"walker\" viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"rabbit\" fill=\"currentColor\" style=\"color:#111;--stride:.73s\"><g class=\"walker-rig\"><path d=\"M43 95c-13-14-25-5-24 5 1 9 15 13 22 8Z\"/><g class=\"walker-leg phase-a\" data-leg=\"far-rear\" style=\"--joint:63px 108px\"><path d=\"M56 104q10 7 0 21l12 7h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"far-front\" style=\"--joint:124px 106px\"><path d=\"M120 104l-4 15 9 13h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M32 101c3-18 15-26 31-26 17-1 30 6 40 11 7 3 12-4 18-10l13 18c-5 17-21 23-37 26l-38 2c-20 0-31-7-27-21Z\"/><path d=\"M49 103q5-9 15-11\" fill=\"none\" stroke=\"white\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><g class=\"walker-head\" style=\"--neck:115px 91px\"><path d=\"M104 72c-10-13-27-39-19-46 10-7 25 18 34 35-3-19-2-43 7-43 12 0 12 29 11 46 8 2 14 8 17 15l8 6c2 2 1 6-3 8l-12 2c-6 10-19 11-30 7-17-6-22-19-13-30Z\"/><path d=\"m91 34 17 27m19-34 1 32\" fill=\"none\" stroke=\"white\" stroke-width=\"2.2\" stroke-linecap=\"round\"/><circle cx=\"142\" cy=\"78\" r=\"3.4\" fill=\"white\"/><path d=\"M154 87h6\" stroke=\"white\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"near-rear\" style=\"--joint:49px 107px\"><path d=\"M45 103q9 11 0 23l13 8h17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-a\" data-leg=\"near-front\" style=\"--joint:108px 105px\"><path d=\"M105 102l-1 17 9 15h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></svg>"},{"id":"bear","name":"Gấu","u":2,"svg":"<svg class=\"walker\" viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"bear\" fill=\"currentColor\" style=\"color:#111;--stride:1s\"><g class=\"walker-rig\"><circle cx=\"33\" cy=\"102\" r=\"7\"/><g class=\"walker-leg phase-a\" data-leg=\"far-rear\" style=\"--joint:63px 106px\"><path d=\"M59 103l-2 18 1 13h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"far-front\" style=\"--joint:124px 105px\"><path d=\"M119 103l1 19 5 12h11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M28 98c2-21 17-39 40-42 12-2 24 0 39 6l27 22-4 24c-6 11-19 14-32 14H49c-15 0-24-9-21-24Z\"/><g class=\"walker-head\" style=\"--neck:117px 87px\"><path d=\"M105 72q-4-15 7-18 8-3 14 6l5 3q17 1 24 17l12 7q3 3-1 10l-23 10q-11 5-23 0-15-5-16-19Z\"/><path d=\"M110 63q3-6 8-3\" fill=\"none\" stroke=\"white\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M150 93l13-3q0 7-13 12-5-3 0-9Z\" fill=\"white\"/><circle cx=\"146\" cy=\"83\" r=\"3.4\" fill=\"white\"/></g><g class=\"walker-leg phase-b\" data-leg=\"near-rear\" style=\"--joint:45px 106px\"><path d=\"M44 101l-3 21-3 13h17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-a\" data-leg=\"near-front\" style=\"--joint:106px 105px\"><path d=\"M102 103l-2 19-1 14h17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></svg>"},{"id":"fox","name":"Cáo","u":3,"svg":"<svg class=\"walker\" viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"fox\" fill=\"currentColor\" style=\"color:#111;--stride:.74s\"><g class=\"walker-rig\"><path d=\"M53 110C31 117 13 107 8 89c15 6 27-5 44 2 9 4 12 13 1 19Z\"/><path d=\"M8 89c10 4 18 0 26-1l-5 9 4 2-6 4 3 5C19 105 12 99 8 89Z\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"1.2\"/><g class=\"walker-leg phase-a\" data-leg=\"far-rear\" style=\"--joint:65px 103px\"><path d=\"M61 101l4 16-9 15h13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-b\" data-leg=\"far-front\" style=\"--joint:123px 104px\"><path d=\"M118 101l2 18 2 13h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><path d=\"M42 98c9-13 28-17 48-13 8 2 19-2 28-9l14 14c-9 22-24 29-43 28l-29 0c-12 0-21-9-18-20Z\"/><g class=\"walker-head\" style=\"--neck:120px 89px\"><path d=\"M105 83l8-21 0-24q13 5 21 22l14-16 1 25 5 10 14 9-16 10q-7 4-20 0l-16 10-12-11 4-10Z\"/><path d=\"M108 91q14-8 23 0l12 5q14 1 23-8l-12 10q-10 4-22 0l-16 10Z\" fill=\"white\" stroke=\"currentColor\" stroke-width=\"1.25\"/><path d=\"m119 51 7 11\" stroke=\"white\" stroke-width=\"1.8\" stroke-linecap=\"round\"/><circle cx=\"146\" cy=\"77\" r=\"3.25\" fill=\"white\"/></g><g class=\"walker-leg phase-b\" data-leg=\"near-rear\" style=\"--joint:51px 104px\"><path d=\"M48 101l3 16-11 17h13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g class=\"walker-leg phase-a\" data-leg=\"near-front\" style=\"--joint:105px 104px\"><path d=\"M102 101l2 19-3 15h13\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"7.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g></svg>"},{"id":"penguin","name":"Chim cánh cụt","u":4,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"penguin\" fill=\"#111\"><path d=\"M45 89q1-57 40-57 41 0 43 57 20 12 22 32-9 8-23-3-3 19-42 22-34 0-42-21-12 10-25 3 3-18 27-33Z\"/><path d=\"M58 90q0-15 14-17 8-1 13 7 6-8 14-7 14 1 15 17 5 39-28 39-31 0-28-39Z\" fill=\"white\"/><path d=\"m77 92 8 7 8-7Z\"/><circle cx=\"70\" cy=\"62\" r=\"4\" fill=\"white\"/><circle cx=\"100\" cy=\"62\" r=\"4\" fill=\"white\"/><path d=\"m66 136-9 10m45-10 10 10\" stroke=\"#111\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"},{"id":"turtle","name":"Rùa","u":5,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"turtle\" fill=\"#111\"><path d=\"M16 117q-4-7 5-10l21-9q6-35 42-37 35-2 47 28 8-15 21-9 14 7 10 20-4 11-22 13-8 18-26 18H44q-14-1-16-12Z\"/><path d=\"m49 126-6 12m69-12 6 12\" stroke=\"#111\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M46 105q39 8 77-4M62 78l12 27m28-31-4 33\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"149\" cy=\"91\" r=\"3.5\" fill=\"white\"/></svg>"},{"id":"fish","name":"Cá","u":7,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"fish\" fill=\"#111\"><path d=\"M47 91q22-27 49-25l14-17 3 23q24 7 38 28-28 34-65 28-23-3-39-21L18 124V74Z\"/><circle cx=\"126\" cy=\"95\" r=\"5\" fill=\"white\"/><path d=\"M101 85q-8 15 0 28m-30-7q9 7 17 1\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"139\" cy=\"53\" r=\"5\" fill=\"none\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"151\" cy=\"37\" r=\"8\" fill=\"none\" stroke=\"#111\" stroke-width=\"3\"/></svg>"},{"id":"dino","name":"Khủng long","u":9,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dino\" fill=\"#111\"><path d=\"M24 99q18 16 35 8l13-16 6-29q1-24 26-26 24-1 43 15v24q-8 11-36 8l-4 18 20 6-4 8-24-4-5 15 5 12H82l-4-13-11 2-4 12H47l6-18q-24-4-29-22Z\"/><circle cx=\"119\" cy=\"56\" r=\"4\" fill=\"white\"/><path d=\"M124 70h17m-39 27 13 4\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"m66 104-8-14 17 4m0-10-9-16 13 4\" stroke=\"#111\" stroke-width=\"4\"/></svg>"},{"id":"dragon","name":"Rồng","u":12,"svg":"<svg viewBox=\"0 0 170 160\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\" data-pet=\"dragon\" fill=\"#111\"><path d=\"M30 119q-12-10-8-23 10 9 22 10l15-17-6-31q24 3 39 23l5-16-5-28 16 13 9-21 6 24q23 5 31 22l-16 11 9 9q-8 12-24 7 2 26-20 34-42 15-73-17Z\"/><path d=\"M60 68q21 12 25 29-12-5-21 0m45 13q-5 12-20 13m35-46h11\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"124\" cy=\"66\" r=\"4.5\" fill=\"white\"/><path d=\"m141 97 9 2-6 5\" fill=\"white\"/></svg>"}];
 const KEY="nuoi-pet-nha-minh-v1";
 const $=id=>document.getElementById(id);
 const pet=id=>PETS.find(p=>p.id===id)||PETS[0];
 const clamp=n=>Math.min(120,Math.max(5,Math.round(n)));
+const clampRest=n=>Math.min(60,Math.max(1,Math.round(n)));
 const fmt=n=>new Intl.NumberFormat("vi-VN").format(n);
 const dateKey=ms=>{const d=new Date(ms);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 const fmtClock=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const egg=hatch=>'<svg viewBox="0 0 170 160" aria-hidden="true"><path d="M85 27c25 0 47 43 47 70 0 24-19 39-47 39s-47-15-47-39c0-27 22-70 47-70Z" fill="'+(hatch?'#fff':'#111')+'" stroke="#111" stroke-width="3"/>'+(hatch?'<path d="m41 90 20 4 12-14 15 18 15-17 11 12 15-4" stroke="#111" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m42 91 19 4 12-14 15 18 15-17 11 12 16-5q4 44-45 46-42-1-43-44Z" fill="#111"/>':'<path d="M65 62q-10 13-12 26" stroke="white" stroke-width="5" stroke-linecap="round" fill="none"/>')+'</svg>';
-let data={minutes:25,selected:"chick",sound:"off",runs:[]};
-let active=null,park=null,view="focus",lastStage=null,returnTo=null,storageOK=true;
+let data={minutes:25,restMinutes:5,selected:"chick",sound:"off",runs:[]};
+let active=null,park=null,view="focus",lastStage=null,returnTo=null,storageOK=true,settingsPeek=false;
 const prefKey=KEY+":pref:",runKey=KEY+":run:",growthKey=KEY+":growth",sessionKey=KEY+":session";
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
 const known=id=>PETS.some(p=>p.id===id);
@@ -207,6 +244,7 @@ refreshRuns();
 try{
  const old=read(KEY), prefMinutes=read(prefKey+"minutes")??old?.minutes, prefSound=read(prefKey+"sound")??old?.sound;
  data.minutes=Number.isFinite(prefMinutes)?clamp(prefMinutes):25;
+ const rest=read(prefKey+"restMinutes");data.restMinutes=Number.isFinite(rest)?clampRest(rest):5;
  data.sound=["off","rain","waves","white"].includes(prefSound)?prefSound:"off";
  const state=storedSession(old);
  if(!pickProfile(read(growthKey))){
@@ -218,7 +256,7 @@ try{
  if(state?.mode==="park"&&validPark(state.park)&&state.park.cohort===profile.id&&state.park.pet===profile.pet)park=state.park;
 }catch{storageFail()}
 function getCohort(a){return a.cohort??legacyId(a.pet)}
-$("minutes").value=data.minutes;$("sound").value=data.sound;
+$("minutes").value=data.minutes;$("restMinutes").value=data.restMinutes;$("sound").value=data.sound;
 let ctx=null,noise=null,bed=null;
 function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;try{ctx=ctx||new A();if(ctx.state==="suspended")ctx.resume().catch(()=>{});return true;}catch{return false}}
 function stopBed(){if(!bed)return;for(const n of bed.nodes){try{if(n.stop)n.stop();n.disconnect()}catch{}}bed=null}
@@ -249,7 +287,7 @@ function renderPets(){
  $("petGrid").replaceChildren(...PETS.map(p=>{const el=document.createElement("button");el.type="button";el.className="pet-card";el.disabled=count<p.u;el.dataset.pet=p.id;el.setAttribute("aria-pressed",String(p.id===data.selected));el.innerHTML=p.svg+"<strong>"+p.name+"</strong><small>"+(el.disabled?"Khóa · "+p.u+" phiên":p.id===data.selected?"Đang chọn":"Đã mở")+"</small>";el.addEventListener("click",()=>{choosePet(p.id);});return el;}));
 }
 function show(next,focus=true){
- view=next;for(const name of ["focus","pets","stats"]){$("view-"+name).hidden=name!==next;const btn=document.querySelector('[data-view="'+name+'"]');if(name===next)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")}
+ settingsPeek=false;view=next;for(const name of ["focus","pets","stats"]){$("view-"+name).hidden=name!==next;const btn=document.querySelector('[data-view="'+name+'"]');if(name===next)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")}
  renderControls();if(next==="pets")renderPets();if(next==="stats")renderStats();if(focus)$(next+"Title").focus();draw();
 }
 let lockPending=false;
@@ -268,18 +306,21 @@ function syncWakeLock(){
  }).catch(()=>{}).finally(()=>{lockPending=false});
 }
 function renderControls(){
- const sleep=!!park&&view==="focus", resting=sleep&&park.mode==="rest";
+ if(!park||active||park.mode==="rest"||view!=="focus")settingsPeek=false;
+ const sleep=!!park&&!settingsPeek&&view==="focus", resting=sleep&&park.mode==="rest";
  document.body.classList.toggle("focusing",view==="focus"&&(!!active||sleep));
  document.body.classList.toggle("sleeping",sleep);
  syncWakeLock();
  $("minutes").disabled=!!active;
- $("start").hidden=!!active||sleep;
+ $("start").hidden=!!active||!!park;
  $("sliderbox").hidden=!active;
  $("pauseActions").hidden=!sleep||resting;
  $("continueRun").hidden=resting;
  $("startRest").hidden=!sleep||park.mode!=="sleep";
- $("pausePet").hidden=!sleep||resting;
- $("pauseHint").textContent=resting?"Đang nghỉ 5 phút.":sleep&&park.mode==="ready"?"Hết giờ nghỉ.":sleep?"Hoàn thành phiên. Pet đang ngủ.":"";
+ $("pauseLinks").hidden=!sleep||resting;
+ $("backToPause").hidden=!settingsPeek;
+ renderRestSetting();
+ $("pauseHint").textContent=resting?"Đang nghỉ "+(park.duration??5)+" phút.":sleep&&park.mode==="ready"?"Hết giờ nghỉ.":sleep?"Hoàn thành phiên. Pet đang ngủ.":"";
  document.querySelectorAll("[data-min]").forEach(b=>{b.disabled=!!active;b.setAttribute("aria-pressed",String(+b.dataset.min===data.minutes))});
  $("petJump").textContent="Đổi pet";
 }
@@ -363,7 +404,8 @@ function finish(a,chime){
 }
 function startRest(){
  if(!park||park.mode!=="sleep")return;
- audio();park={...park,mode:"rest",end:Date.now()+5*60000};persistSession();renderControls();draw();
+ const duration=data.restMinutes;
+ audio();park={...park,mode:"rest",duration,end:Date.now()+duration*60000};persistSession();renderControls();draw();
 }
 function tick(chime=true){
  if(active&&Date.now()>=active.end)finish(active,chime);
@@ -388,8 +430,22 @@ function syncSession(){
   renderControls();renderStats();draw();if(view==="pets")renderPets();
  }catch{storageFail()}
 }
+function renderRestSetting(){
+ $("restMinutes").disabled=!!active||park?.mode==="rest";
+ $("startRest").textContent="Nghỉ "+data.restMinutes+" phút";
+ for(const b of document.querySelectorAll("[data-rest-min]")){
+   b.disabled=$("restMinutes").disabled;
+   b.setAttribute("aria-pressed",String(+b.dataset.restMin===data.restMinutes));
+ }
+}
+function setRestMinutes(value){
+ if(active||park?.mode==="rest")return;
+ const n=value===""?NaN:Number(value);
+ if(Number.isFinite(n)){data.restMinutes=clampRest(n);write(prefKey+"restMinutes",data.restMinutes);}
+ $("restMinutes").value=data.restMinutes;renderRestSetting();
+}
 function setMinutes(value){
- if(active||park)return;
+ if(active||park?.mode==="rest")return;
  const n=value===""?NaN:Number(value);data.minutes=Number.isFinite(n)?clamp(n):data.minutes;
  $("minutes").value=data.minutes;write(prefKey+"minutes",data.minutes);renderControls();draw();
 }
@@ -413,7 +469,17 @@ $("start").addEventListener("click",()=>{if(!active&&!park){setMinutes($("minute
 $("continueRun").addEventListener("click",beginSession);
 $("startRest").addEventListener("click",startRest);
 $("pausePet").addEventListener("click",e=>{e.preventDefault();show("pets")});
-window.addEventListener("storage",e=>{if(e.key===KEY||e.key===sessionKey||e.key===growthKey||e.key?.startsWith(runKey)){syncSession()}});
+$("pauseSettings").addEventListener("click",e=>{e.preventDefault();if(!park||park.mode==="rest")return;settingsPeek=true;renderControls();draw();$("restMinutes").focus();});
+$("backToPause").addEventListener("click",()=>{settingsPeek=false;renderControls();draw();focusPauseControl();});
+$("restMinutes").addEventListener("change",e=>setRestMinutes(e.target.value));
+$("restMinutes").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setRestMinutes(e.target.value);$("restMinutes").blur();}});
+document.querySelectorAll("[data-rest-min]").forEach(b=>b.addEventListener("click",()=>setRestMinutes(b.dataset.restMin)));
+window.addEventListener("storage",e=>{
+ if(e.key===prefKey+"restMinutes"){
+  try{const v=read(prefKey+"restMinutes");data.restMinutes=Number.isFinite(v)?clampRest(v):5;$("restMinutes").value=data.restMinutes;renderRestSetting();}catch{storageFail()}
+ }
+ if(e.key===KEY||e.key===sessionKey||e.key===growthKey||e.key?.startsWith(runKey)){syncSession()}
+});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();renderStats();syncWakeLock()}});
 window.addEventListener("pageshow",()=>{tick(false);syncWakeLock()});
 setInterval(()=>tick(),250);let day=dateKey(Date.now());setInterval(()=>{const n=dateKey(Date.now());if(n!==day){day=n;renderStats()}},20000);
