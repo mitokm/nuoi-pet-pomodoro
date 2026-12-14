@@ -11,7 +11,7 @@
 @media(max-width:700px){.grid{grid-template-columns:1fr}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:0}.mast-row{min-height:59px}.nav{gap:1px}.nav button{padding:0 9px}.intro{padding-top:22px}.scene{width:min(100%,217px)}}
 @media(max-width:440px){.side{grid-template-columns:1fr}.card{border-radius:18px;padding:13px}.nav button{font-size:.75rem}.mast-row{justify-content:space-between}.brand{font-size:.96rem;gap:6px}.mark{width:27px;height:27px}.stat-grid{gap:6px}.stat{padding:10px}.stat span{font-size:.72rem}.stage{padding-bottom:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+body.focusing header,body.focusing .intro,body.focusing .side,body.focusing .foot,body.focusing .stage-top,body.focusing .stage-note{display:none!important}body.focusing .wrap{max-width:none;padding:0}body.focusing .grid{display:block}body.focusing .stage{border:0;border-radius:0;min-height:100dvh;justify-content:center;background:#fff}body.focusing .scene{width:min(78vw,52dvh)}body.focusing .clock{font-size:clamp(4.5rem,18vw,10rem)}body.focusing .status{font-size:1.05rem}body.focusing .sliderbox{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));opacity:.55}body.focusing .sliderbox:focus-within,body.focusing .sliderbox:hover{opacity:1}</style>
 </head>
 <body>
 <header class="mast"><div class="wrap mast-row"><div class="brand"><span class="mark"><svg viewBox="0 0 22 26" aria-hidden="true"><path fill="currentColor" d="M11 1c5 0 10 10 10 16a10 10 0 1 1-20 0C1 11 6 1 11 1Z"/><path d="m7 13 3 3 4-5 4 2" stroke="#111" stroke-width="1.5" fill="none"/></svg></span>Nuôi Pet Nhà Mình</div><nav class="nav" aria-label="Màn hình"><button type="button" data-view="focus" aria-current="page">Tập trung</button><button type="button" data-view="pets">Chọn pet</button><button type="button" data-view="stats">Thống kê</button></nav></div></header>
@@ -93,7 +93,7 @@ function show(next,focus=true){
  if(next==="pets")renderPets();if(next==="stats")renderStats();if(focus)$(next+"Title").focus();draw();
 }
 function renderControls(){
- $("minutes").disabled=!!active;$("start").hidden=!!active;$("sliderbox").hidden=!active;
+ document.body.classList.toggle("focusing",!!active);$("minutes").disabled=!!active;$("start").hidden=!!active;$("sliderbox").hidden=!active;
  $("start").textContent=done?"Bắt đầu phiên mới":"Bắt đầu tập trung";
  document.querySelectorAll("[data-min]").forEach(b=>{b.disabled=!!active;b.setAttribute("aria-pressed",String(+b.dataset.min===data.minutes))});
  $("petJump").textContent=active?"Chọn pet cho phiên sau":"Đổi pet";
