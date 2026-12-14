@@ -93,7 +93,7 @@ function show(next,focus=true){
  if(next==="pets")renderPets();if(next==="stats")renderStats();if(focus)$(next+"Title").focus();draw();
 }
 function renderControls(){
- document.body.classList.toggle("focusing",!!active);$("minutes").disabled=!!active;$("start").hidden=!!active;$("sliderbox").hidden=!active;
+ document.body.classList.toggle("focusing",!!active);if(active&&navigator.wakeLock&&!window.__wl){navigator.wakeLock.request("screen").then(w=>{window.__wl=w;w.addEventListener("release",()=>window.__wl=null)}).catch(()=>{})}if(!active&&window.__wl){window.__wl.release().catch(()=>{});window.__wl=null}$("minutes").disabled=!!active;$("start").hidden=!!active;$("sliderbox").hidden=!active;
  $("start").textContent=done?"Bắt đầu phiên mới":"Bắt đầu tập trung";
  document.querySelectorAll("[data-min]").forEach(b=>{b.disabled=!!active;b.setAttribute("aria-pressed",String(+b.dataset.min===data.minutes))});
  $("petJump").textContent=active?"Chọn pet cho phiên sau":"Đổi pet";
