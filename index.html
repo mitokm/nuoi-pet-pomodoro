@@ -335,6 +335,48 @@ body.focusing .scene[data-stroke="paddle"] .pet-wrap.forage .walker-leg {animati
 body.focusing .scene:is([data-stroke="jet"],[data-stroke="creep"]) .pet-wrap.forage .walker-leg {animation-name:sea-joint}
 body.focusing .scene[data-stroke="dive"] .pet-wrap.forage .walker-tail {animation-name:sea-joint}
 body.focusing .scene[data-swim="true"] .pet-wrap.peck-hit .walker-rig {animation:bell-pulse .43s ease-in-out 1}
+
+/* Weather is a decorative layer inside the scene, never above the clock. */
+.weather-art,.weather-shadow {display:none;position:absolute;pointer-events:none;z-index:0}
+body.focusing .scene:not([data-weather="off"]) .weather-art {display:block;inset:0;width:100%;height:100%;color:#111}
+.weather-art :is(.wx-night,.wx-cloud,.wx-spring,.wx-wind,.wx-rain,.wx-snow,.sun-track) {opacity:0;transition:opacity 1.65s ease}
+.scene[data-weather="spring"] .wx-spring,.scene[data-weather="wind"] .wx-wind,.scene:is([data-weather="rain"],[data-weather="storm"]) .wx-rain,.scene[data-weather="snow"] .wx-snow,.scene[data-weather="night"] .wx-night {opacity:.40}
+.scene:is([data-weather="spring"],[data-weather="sun"],[data-weather="wind"],[data-weather="rain"],[data-weather="storm"],[data-weather="snow"]) .wx-cloud {opacity:.20}
+.scene:is([data-weather="spring"],[data-weather="sun"],[data-weather="wind"]) .sun-track {opacity:.52}
+.scene[data-weather="snow"] .sun-track {opacity:.19}
+.sun-track {transform:translate(var(--sun-x,35px),var(--sun-y,66px));transition:transform .38s linear,opacity 1.65s ease!important}
+.sun-track circle {fill:#111;fill-opacity:.13}
+.sun-beams {opacity:.32}
+.weather-art .wx-piece {animation:wx-drift var(--pace) var(--offset) linear infinite;opacity:0}
+.weather-art .wx-rain .wx-piece {animation-name:wx-fall;animation-duration:calc(var(--pace)*.23)}
+.weather-art .wx-snow .wx-piece {animation-name:wx-snowfall}
+.weather-art .wx-wind .wx-piece {animation-name:wx-gust}
+.weather-art [class^="wx-"] .wx-piece {animation-play-state:paused}
+.scene[data-weather="spring"] .wx-spring .wx-piece,.scene[data-weather="wind"] .wx-wind .wx-piece,.scene:is([data-weather="rain"],[data-weather="storm"]) .wx-rain .wx-piece,.scene[data-weather="snow"] .wx-snow .wx-piece {animation-play-state:running}
+@keyframes wx-drift {0%{transform:translate(-10px,-18px);opacity:0}20%,70%{opacity:.95}100%{transform:translate(44px,32px) rotate(90deg);opacity:0}}
+@keyframes wx-fall {0%{transform:translate(15px,-25px);opacity:0}16%,69%{opacity:.85}100%{transform:translate(-12px,32px);opacity:0}}
+@keyframes wx-snowfall {0%{transform:translate(4px,-25px);opacity:0}22%,76%{opacity:.9}60%{transform:translate(-10px,10px)}100%{transform:translate(10px,37px);opacity:0}}
+@keyframes wx-gust {0%{transform:translate(-40px,-10px) rotate(-35deg);opacity:0}27%,64%{opacity:.9}100%{transform:translate(84px,20px) rotate(160deg);opacity:0}}
+body.focusing .scene[data-habitat="reef"] .weather-art {height:42%;opacity:.75}
+body.focusing .scene[data-forage="true"]:not([data-swim="true"]):is([data-weather="spring"],[data-weather="sun"],[data-weather="wind"]) .weather-shadow {
+  display:block;left:50%;bottom:16%;width:var(--shadow-w,14%);height:7%;
+  transform:translateX(var(--shadow-x,-26%)) skewX(-17deg);border-radius:50%;
+  background:#111;opacity:.22;filter:blur(2px);transition:width .38s linear,transform .38s linear;
+}
+body.focusing .sliderbox {bottom:max(18px,env(safe-area-inset-bottom,0px));width:min(270px,calc(100vw - 128px - env(safe-area-inset-right,0px)));min-width:0}
+#muteToggle {
+  display:none;position:fixed;right:max(11px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));
+  z-index:3;width:46px;height:44px;min-height:44px;border:1px solid #4a4a4a;border-radius:12px;
+  color:#eee;background:#111;padding:0;place-items:center;
+}
+body.focusing #muteToggle:not([hidden]) {display:grid}
+#muteToggle svg {width:22px;height:22px}
+#muteToggle .mute-x,#muteToggle[aria-pressed="true"] .mute-waves {display:none}
+#muteToggle[aria-pressed="true"] .mute-x {display:block}
+#muteToggle[aria-pressed="true"] {background:#272727;border-color:#999}
+#muteToggle:focus-visible {outline:2px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.weather-art .wx-piece {opacity:.72}}
+
 </style>
 </head>
 <body>
@@ -344,7 +386,7 @@ body.focusing .scene[data-swim="true"] .pet-wrap.peck-hit .walker-rig {animation
 <div class="intro"><div class="kicker"><i class="dot"></i> Một phiên, một người bạn</div><h1 id="focusTitle" tabindex="-1">Tập trung. Nuôi pet.</h1><p>Gác việc khác lại một chút. Làm xong phiên, bạn nhỏ sẽ lớn lên.</p></div>
 <div class="grid"><div class="card stage" id="stage">
 <div class="stage-top"><span class="badge" id="stageTag">01 / TRỨNG</span><button type="button" class="change" id="petJump">Đổi pet</button></div>
-<div class="scene" aria-hidden="true" data-forage="false"><div class="journey" aria-hidden="true"><svg width="0" height="0" class="habitat-defs" aria-hidden="true"><defs><g id="hab-reef-far"><path d="M0 23q25-7 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0M0 34q40 6 80 0t80 0 80 0 80 0 80 0M24 48l3 10m117-12-5 13m26-13-3 11m166-11-6 14M5 84q33-14 65 0t78 1 89-5 72 4 91 0"/><g class="reef-bubbles"><circle cx="42" cy="67" r="3.5"/><circle cx="50" cy="55" r="2"/><circle cx="186" cy="72" r="4"/><circle cx="177" cy="57" r="2.7"/><circle cx="329" cy="68" r="3"/><circle cx="339" cy="55" r="2"/><circle cx="359" cy="77" r="4.3"/></g></g><g id="hab-reef-near"><path d="M0 97q40 3 69-1t77 1 77 0 83 0 94 0M29 97q6-14 1-32t4-18m-4 46q-13-11-13-24m14 21q15-9 15-26M63 97Q46 85 55 70q-4-7 1-12m1 26q9-5 10-16M237 98V77m0 8q-13 2-17-11l-4-12m22 24q13-2 10-18l6-9m-16 21-4-16 8-14m29 47q8-16 1-29t3-20m-2 45q17-16 12-23m-13 20q-10-10-7-17m83 24q-7-12 0-22m0 19q10-7 8-17m-9 19q-12-8-11-15"/><path d="m161 93 8-1 4-7 4 7 8 1-6 5 2 8-8-4-7 4 1-8Z"/><path d="M79 101h5m15-3h3m95 3h4m101-2h5m76 0h6"/><path d="M312 95q-3-12 1-23l10-13m-11 19-10-9-2-9m13 16 13-4m-10-4 2-16m-14 19-8-2m29 4 6-8m-22 29-10-14"/><circle cx="57" cy="50" r="2.5"/><circle cx="65" cy="37" r="1.7"/><circle cx="246" cy="42" r="2.2"/></g><g id="hab-meadow-far"><path d="M0 83q41-12 66-27t70 10q16 12 36 11 18-2 42-16t76 5 110 17M30 83q24-7 40-24m91 23q34-3 55-14M122 29q6-8 12 0 12-1 15 7h-30m132-9q6-9 15 0 17-1 22 7h-40"/></g><g id="hab-meadow-near"><path d="M0 97q52-7 100 0t100 0 100 0 100 0"/><path d="M25 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="25" cy="68" r="2.3"/><path d="M25 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M57 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="57" cy="74" r="2.3"/><path d="M57 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M115 97V87m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="115" cy="80" r="2.3"/><path d="M115 77c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M156 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="156" cy="68" r="2.3"/><path d="M156 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M237 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="237" cy="74" r="2.3"/><path d="M237 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M264 97V87m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="264" cy="80" r="2.3"/><path d="M264 77c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M321 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="321" cy="68" r="2.3"/><path d="M321 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M366 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="366" cy="74" r="2.3"/><path d="M366 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/></g><g id="hab-canopy-far"><path d="M0 38q20-10 44 4 13-21 43-14 14-20 44-5 17-15 38-1 21-11 41 1 15-18 47-11 19-10 45 6 34-10 54 10 23-5 44 10M15 45q20 5 30 21m98-34q-5 21 5 34m99-45q-14 19-11 40m78-29q-13 19-11 38"/></g><g id="hab-canopy-near"><path d="M0 96q43-5 68 0t64 0 66 0 71 0 131 0M34 94V48m0 17q-15-2-21-17 14-1 21 17 11-21 26-16-4 11-26 16M95 94q-10-20-4-41m1 21Q71 59 71 50q13 1 21 24 2-17 16-19-2 13-16 19m145 24V61m0 13q-17-9-21-21 14 2 21 21 8-18 22-17-2 10-22 17m86 23q12-11 12-25m-1 10q-13-2-17-12 17-2 17 12 12-14 20-9-7 10-20 9"/><path d="M74 79q7-5 14 2m34 8q16-7 24 0m25 3q12-4 18 0m71 4 12-6 6 6m95-2 12-7 7 4"/></g><g id="hab-pond-far"><path d="M0 73q31-6 65 0t71 0 88 0 107 0 69 0M18 66q30-26 58-11m60 14q25-17 45-12m104 11q25-20 52-10"/></g><g id="hab-pond-near"><path d="M0 99q30-4 65 0t66 0 66 0 66 0 66 0 71 0M39 96V63m5 33V73m-11 23V76m218 20V64m9 32V70m-17 26V76M39 68v-7m212 7v-9"/><path d="M91 84q15-6 30 0l-12 3 11 2q-17 6-29-1Zm147 8q16-6 29-1l-11 3 10 2q-17 6-28-1Zm84-10q15-6 30 0l-12 3 11 2q-17 6-29-1Z"/><path d="M111 81q-11-13 1-18 9 6 0 18-1-14 11-15-1 9-11 15Z"/></g><g id="hab-storm-far"><path d="M0 44q25 1 38-10 6-16 28-10 19-13 32 2 20-3 25 10 23-4 48 8m29 0q31-5 44-12 8-14 30-9 18-13 32 4 18 0 29 11 32-3 65 6M81 42 71 56h11l-9 13 22-19H83l6-8m211 0-9 15h12l-12 12 23-18h-12l7-9M26 57l-5 9m106-10-6 9m31-4-5 9m184-13-5 10m32-11-5 9"/></g><g id="hab-storm-near"><path d="M0 99q40-6 80 0t80 0 80 0 80 0 80 0M27 98l-5-14 14 5 7-10 7 19m82 0 6-10 13 3 9-7 8 14m80 0-9-9 16-8 15 8-2 9m85 0 8-13 14 6 5 7"/></g><g id="hab-ember-far"><path d="M0 85 48 75 74 53 104 54 131 77 159 85 194 79 220 67 244 39 270 39 311 76 356 73 400 85M90 48q-12-17 2-25m160 10q-10-13-1-20m12 21q16-16 7-25"/></g><g id="hab-ember-near"><path d="M0 99 36 94l41 5 47-3 20 6 38-7 58 4 47-5 50 6 41-5 22 4M37 94l6-17 13-8 10 12 5 16m112-2 7-17 13 7 9 13m83-4 15-12 13 6 10 12m45-4-8-12 13-7 10 10m-278 14 26-6 20 4m54 1 20 5 12-7"/><circle cx="121" cy="71" r="1.6"/><circle cx="228" cy="64" r="1.6"/><circle cx="274" cy="73" r="1.6"/></g><g id="hab-grove-far"><path d="M0 78q30-32 64-28 40 11 73 11 40-22 83-9 25 22 67 10 47-15 113 16M47 76V45l21-17 22 17v19m207 4V46l22-15 22 15v17"/></g><g id="hab-grove-near"><path d="M0 100q50-6 100 0t100 0 100 0 100 0M42 96V75h27v21m-27-12h27m-12-9v21m97 0 16-20 20 20m63 0V79h24v18m-24-10h24m54 10 14-14 17 13"/><circle cx="111" cy="82" r="5"/><path d="M111 79v6m102-8v10m-5-5h10m87-9v10m-5-5h10"/></g><g id="hab-ice-far"><path d="M0 78 42 72 62 48 71 50 95 68 124 65 150 73 194 65 220 51 235 21 248 48 283 69 317 68 345 54 371 71 400 78M226 41l9 10 8-12m-185 16 14 6 4-7"/></g><g id="hab-ice-near"><path d="M0 98q45-4 85 0t92 0 100 0 123 0M28 97l14-13 23-2 13 7-8 6-19 2m109-1 13-18 13 2 24 11-8 5m91 0 11-16 29 5 9 11m38-43v10m-5-5h10"/></g></defs></svg><div class="ribbon distant habitat-ribbon"><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="far"/></svg><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="far"/></svg></div><div class="ribbon near habitat-ribbon"><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="near"/></svg><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="near"/></svg></div>
+<div class="scene" aria-hidden="true" data-forage="false" data-weather="off"><div class="weather-shadow" aria-hidden="true"></div><svg class="weather-art" aria-hidden="true" focusable="false" viewBox="0 0 400 147" preserveAspectRatio="xMidYMin meet" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g class="wx-cloud"><path d="M8 25q9-15 22-10 8-13 22-9 10 2 13 11 14-2 21 8Zm103 13q12-10 25-8 9-14 24-8 10 3 13 10 19 0 25 6Zm169-19q10-9 22-6 11-10 22-4l11 6 20 4Z"/></g><g class="sun-track"><path class="sun-rays" d="M0 10v12m0-44v10M10 0h12m-44 0h10m20 8 8 8m-32-32 8 8m16 0 8-8m-32 32 8-8"/><circle r="7.6"/><path class="sun-beams" d="m4 8 19 40m-9-44 34 30m-53-25 3 35"/></g><g class="wx-night"><path d="M318 38q-12-17 5-23-7 14 8 18-6 5-13 5ZM24 26v8m-4-4h8m57-17v6m-3-3h6m126 13v10m-5-5h10m41-20v8m-4-4h8m106 33v8m-4-4h8m-301 2v6m-3-3h6"/><circle cx="170" cy="15" r="1"/><circle cx="355" cy="19" r="1"/></g><g class="wx-spring"><g transform="translate(12 7)"><g class="wx-piece" style="--offset:0s;--pace:4s"><circle r="1.45"/><path d="M0-2q-5-5-6 0-1 3 4 3-3 5 1 6 3 0 3-5 4 3 6 0 0-4-6-4 1-5-3-5Z"/></g></g><g transform="translate(115 40)"><g class="wx-piece" style="--offset:-0.71s;--pace:4.73s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(218 73)"><g class="wx-piece" style="--offset:-1.42s;--pace:5.46s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(321 27)"><g class="wx-piece" style="--offset:-2.13s;--pace:6.1899999999999995s"><circle r="1.45"/><path d="M0-2q-5-5-6 0-1 3 4 3-3 5 1 6 3 0 3-5 4 3 6 0 0-4-6-4 1-5-3-5Z"/></g></g><g transform="translate(48 60)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.92s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(151 14)"><g class="wx-piece" style="--offset:-3.55s;--pace:4s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(254 47)"><g class="wx-piece" style="--offset:-4.26s;--pace:4.73s"><circle r="1.45"/><path d="M0-2q-5-5-6 0-1 3 4 3-3 5 1 6 3 0 3-5 4 3 6 0 0-4-6-4 1-5-3-5Z"/></g></g><g transform="translate(357 80)"><g class="wx-piece" style="--offset:-4.97s;--pace:5.46s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(84 34)"><g class="wx-piece" style="--offset:-5.68s;--pace:6.1899999999999995s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(187 67)"><g class="wx-piece" style="--offset:0s;--pace:6.92s"><circle r="1.45"/><path d="M0-2q-5-5-6 0-1 3 4 3-3 5 1 6 3 0 3-5 4 3 6 0 0-4-6-4 1-5-3-5Z"/></g></g><g transform="translate(290 21)"><g class="wx-piece" style="--offset:-0.71s;--pace:4s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(17 54)"><g class="wx-piece" style="--offset:-1.42s;--pace:4.73s"><path d="M-3-1q4-3 7-1 1 4-3 5-4 0-4-4Z"/></g></g><g transform="translate(120 8)"><g class="wx-piece" style="--offset:-2.13s;--pace:5.46s"><circle r="1.45"/><path d="M0-2q-5-5-6 0-1 3 4 3-3 5 1 6 3 0 3-5 4 3 6 0 0-4-6-4 1-5-3-5Z"/></g></g></g><g class="wx-wind"><g transform="translate(12 7)"><g class="wx-piece" style="--offset:0s;--pace:4s"><path d="M-6 1h11m-4-5h8"/></g></g><g transform="translate(115 40)"><g class="wx-piece" style="--offset:-0.71s;--pace:4.73s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(218 73)"><g class="wx-piece" style="--offset:-1.42s;--pace:5.46s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(321 27)"><g class="wx-piece" style="--offset:-2.13s;--pace:6.1899999999999995s"><path d="M-6 1h11m-4-5h8"/></g></g><g transform="translate(48 60)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.92s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(151 14)"><g class="wx-piece" style="--offset:-3.55s;--pace:4s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(254 47)"><g class="wx-piece" style="--offset:-4.26s;--pace:4.73s"><path d="M-6 1h11m-4-5h8"/></g></g><g transform="translate(357 80)"><g class="wx-piece" style="--offset:-4.97s;--pace:5.46s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(84 34)"><g class="wx-piece" style="--offset:-5.68s;--pace:6.1899999999999995s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(187 67)"><g class="wx-piece" style="--offset:0s;--pace:6.92s"><path d="M-6 1h11m-4-5h8"/></g></g><g transform="translate(290 21)"><g class="wx-piece" style="--offset:-0.71s;--pace:4s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(17 54)"><g class="wx-piece" style="--offset:-1.42s;--pace:4.73s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g><g transform="translate(120 8)"><g class="wx-piece" style="--offset:-2.13s;--pace:5.46s"><path d="M-6 1h11m-4-5h8"/></g></g><g transform="translate(223 41)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.1899999999999995s"><path d="M-5 3q0-7 10-7Q4 4-5 3Zm0 0 8-5"/></g></g></g><g class="wx-rain"><g transform="translate(12 7)"><g class="wx-piece" style="--offset:0s;--pace:4s"><path d="m-1 0-3 9"/></g></g><g transform="translate(115 40)"><g class="wx-piece" style="--offset:-0.71s;--pace:4.73s"><path d="m-1 0-3 9"/></g></g><g transform="translate(218 73)"><g class="wx-piece" style="--offset:-1.42s;--pace:5.46s"><path d="m-1 0-3 9"/></g></g><g transform="translate(321 27)"><g class="wx-piece" style="--offset:-2.13s;--pace:6.1899999999999995s"><path d="m-1 0-3 9"/></g></g><g transform="translate(48 60)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.92s"><path d="m-1 0-3 9"/></g></g><g transform="translate(151 14)"><g class="wx-piece" style="--offset:-3.55s;--pace:4s"><path d="m-1 0-3 9"/></g></g><g transform="translate(254 47)"><g class="wx-piece" style="--offset:-4.26s;--pace:4.73s"><path d="m-1 0-3 9"/></g></g><g transform="translate(357 80)"><g class="wx-piece" style="--offset:-4.97s;--pace:5.46s"><path d="m-1 0-3 9"/></g></g><g transform="translate(84 34)"><g class="wx-piece" style="--offset:-5.68s;--pace:6.1899999999999995s"><path d="m-1 0-3 9"/></g></g><g transform="translate(187 67)"><g class="wx-piece" style="--offset:0s;--pace:6.92s"><path d="m-1 0-3 9"/></g></g><g transform="translate(290 21)"><g class="wx-piece" style="--offset:-0.71s;--pace:4s"><path d="m-1 0-3 9"/></g></g><g transform="translate(17 54)"><g class="wx-piece" style="--offset:-1.42s;--pace:4.73s"><path d="m-1 0-3 9"/></g></g><g transform="translate(120 8)"><g class="wx-piece" style="--offset:-2.13s;--pace:5.46s"><path d="m-1 0-3 9"/></g></g><g transform="translate(223 41)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.1899999999999995s"><path d="m-1 0-3 9"/></g></g><g transform="translate(326 74)"><g class="wx-piece" style="--offset:-3.55s;--pace:6.92s"><path d="m-1 0-3 9"/></g></g><g transform="translate(53 28)"><g class="wx-piece" style="--offset:-4.26s;--pace:4s"><path d="m-1 0-3 9"/></g></g><g transform="translate(156 61)"><g class="wx-piece" style="--offset:-4.97s;--pace:4.73s"><path d="m-1 0-3 9"/></g></g><g transform="translate(259 15)"><g class="wx-piece" style="--offset:-5.68s;--pace:5.46s"><path d="m-1 0-3 9"/></g></g><g transform="translate(362 48)"><g class="wx-piece" style="--offset:0s;--pace:6.1899999999999995s"><path d="m-1 0-3 9"/></g></g><g transform="translate(89 81)"><g class="wx-piece" style="--offset:-0.71s;--pace:6.92s"><path d="m-1 0-3 9"/></g></g><g transform="translate(192 35)"><g class="wx-piece" style="--offset:-1.42s;--pace:4s"><path d="m-1 0-3 9"/></g></g><g transform="translate(295 68)"><g class="wx-piece" style="--offset:-2.13s;--pace:4.73s"><path d="m-1 0-3 9"/></g></g><g transform="translate(22 22)"><g class="wx-piece" style="--offset:-2.84s;--pace:5.46s"><path d="m-1 0-3 9"/></g></g><g transform="translate(125 55)"><g class="wx-piece" style="--offset:-3.55s;--pace:6.1899999999999995s"><path d="m-1 0-3 9"/></g></g><g transform="translate(228 9)"><g class="wx-piece" style="--offset:-4.26s;--pace:6.92s"><path d="m-1 0-3 9"/></g></g></g><g class="wx-snow"><g transform="translate(12 7)"><g class="wx-piece" style="--offset:0s;--pace:4s"><path d="M-3 0h6m-3-3v6m-2-5 4 4m0-4-4 4"/></g></g><g transform="translate(115 40)"><g class="wx-piece" style="--offset:-0.71s;--pace:4.73s"><circle r="1.15"/></g></g><g transform="translate(218 73)"><g class="wx-piece" style="--offset:-1.42s;--pace:5.46s"><circle r="1.15"/></g></g><g transform="translate(321 27)"><g class="wx-piece" style="--offset:-2.13s;--pace:6.1899999999999995s"><circle r="1.15"/></g></g><g transform="translate(48 60)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.92s"><circle r="1.15"/></g></g><g transform="translate(151 14)"><g class="wx-piece" style="--offset:-3.55s;--pace:4s"><circle r="1.15"/></g></g><g transform="translate(254 47)"><g class="wx-piece" style="--offset:-4.26s;--pace:4.73s"><path d="M-3 0h6m-3-3v6m-2-5 4 4m0-4-4 4"/></g></g><g transform="translate(357 80)"><g class="wx-piece" style="--offset:-4.97s;--pace:5.46s"><circle r="1.15"/></g></g><g transform="translate(84 34)"><g class="wx-piece" style="--offset:-5.68s;--pace:6.1899999999999995s"><circle r="1.15"/></g></g><g transform="translate(187 67)"><g class="wx-piece" style="--offset:0s;--pace:6.92s"><circle r="1.15"/></g></g><g transform="translate(290 21)"><g class="wx-piece" style="--offset:-0.71s;--pace:4s"><circle r="1.15"/></g></g><g transform="translate(17 54)"><g class="wx-piece" style="--offset:-1.42s;--pace:4.73s"><circle r="1.15"/></g></g><g transform="translate(120 8)"><g class="wx-piece" style="--offset:-2.13s;--pace:5.46s"><path d="M-3 0h6m-3-3v6m-2-5 4 4m0-4-4 4"/></g></g><g transform="translate(223 41)"><g class="wx-piece" style="--offset:-2.84s;--pace:6.1899999999999995s"><circle r="1.15"/></g></g><g transform="translate(326 74)"><g class="wx-piece" style="--offset:-3.55s;--pace:6.92s"><circle r="1.15"/></g></g><g transform="translate(53 28)"><g class="wx-piece" style="--offset:-4.26s;--pace:4s"><circle r="1.15"/></g></g><g transform="translate(156 61)"><g class="wx-piece" style="--offset:-4.97s;--pace:4.73s"><circle r="1.15"/></g></g><g transform="translate(259 15)"><g class="wx-piece" style="--offset:-5.68s;--pace:5.46s"><circle r="1.15"/></g></g><g transform="translate(362 48)"><g class="wx-piece" style="--offset:0s;--pace:6.1899999999999995s"><path d="M-3 0h6m-3-3v6m-2-5 4 4m0-4-4 4"/></g></g><g transform="translate(89 81)"><g class="wx-piece" style="--offset:-0.71s;--pace:6.92s"><circle r="1.15"/></g></g><g transform="translate(192 35)"><g class="wx-piece" style="--offset:-1.42s;--pace:4s"><circle r="1.15"/></g></g></g></svg><div class="journey" aria-hidden="true"><svg width="0" height="0" class="habitat-defs" aria-hidden="true"><defs><g id="hab-reef-far"><path d="M0 23q25-7 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0M0 34q40 6 80 0t80 0 80 0 80 0 80 0M24 48l3 10m117-12-5 13m26-13-3 11m166-11-6 14M5 84q33-14 65 0t78 1 89-5 72 4 91 0"/><g class="reef-bubbles"><circle cx="42" cy="67" r="3.5"/><circle cx="50" cy="55" r="2"/><circle cx="186" cy="72" r="4"/><circle cx="177" cy="57" r="2.7"/><circle cx="329" cy="68" r="3"/><circle cx="339" cy="55" r="2"/><circle cx="359" cy="77" r="4.3"/></g></g><g id="hab-reef-near"><path d="M0 97q40 3 69-1t77 1 77 0 83 0 94 0M29 97q6-14 1-32t4-18m-4 46q-13-11-13-24m14 21q15-9 15-26M63 97Q46 85 55 70q-4-7 1-12m1 26q9-5 10-16M237 98V77m0 8q-13 2-17-11l-4-12m22 24q13-2 10-18l6-9m-16 21-4-16 8-14m29 47q8-16 1-29t3-20m-2 45q17-16 12-23m-13 20q-10-10-7-17m83 24q-7-12 0-22m0 19q10-7 8-17m-9 19q-12-8-11-15"/><path d="m161 93 8-1 4-7 4 7 8 1-6 5 2 8-8-4-7 4 1-8Z"/><path d="M79 101h5m15-3h3m95 3h4m101-2h5m76 0h6"/><path d="M312 95q-3-12 1-23l10-13m-11 19-10-9-2-9m13 16 13-4m-10-4 2-16m-14 19-8-2m29 4 6-8m-22 29-10-14"/><circle cx="57" cy="50" r="2.5"/><circle cx="65" cy="37" r="1.7"/><circle cx="246" cy="42" r="2.2"/></g><g id="hab-meadow-far"><path d="M0 83q41-12 66-27t70 10q16 12 36 11 18-2 42-16t76 5 110 17M30 83q24-7 40-24m91 23q34-3 55-14M122 29q6-8 12 0 12-1 15 7h-30m132-9q6-9 15 0 17-1 22 7h-40"/></g><g id="hab-meadow-near"><path d="M0 97q52-7 100 0t100 0 100 0 100 0"/><path d="M25 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="25" cy="68" r="2.3"/><path d="M25 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M57 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="57" cy="74" r="2.3"/><path d="M57 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M115 97V87m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="115" cy="80" r="2.3"/><path d="M115 77c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M156 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="156" cy="68" r="2.3"/><path d="M156 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M237 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="237" cy="74" r="2.3"/><path d="M237 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M264 97V87m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="264" cy="80" r="2.3"/><path d="M264 77c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M321 97V75m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="321" cy="68" r="2.3"/><path d="M321 65c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/><path d="M366 97V81m0 11q-8-8-11-6m11 10q6-6 10-7"/><circle cx="366" cy="74" r="2.3"/><path d="M366 71c-11-9-14 5-4 5-6 10 7 12 7 2 10 5 12-8 2-7-1-7-7-7-5 0Z"/></g><g id="hab-canopy-far"><path d="M0 38q20-10 44 4 13-21 43-14 14-20 44-5 17-15 38-1 21-11 41 1 15-18 47-11 19-10 45 6 34-10 54 10 23-5 44 10M15 45q20 5 30 21m98-34q-5 21 5 34m99-45q-14 19-11 40m78-29q-13 19-11 38"/></g><g id="hab-canopy-near"><path d="M0 96q43-5 68 0t64 0 66 0 71 0 131 0M34 94V48m0 17q-15-2-21-17 14-1 21 17 11-21 26-16-4 11-26 16M95 94q-10-20-4-41m1 21Q71 59 71 50q13 1 21 24 2-17 16-19-2 13-16 19m145 24V61m0 13q-17-9-21-21 14 2 21 21 8-18 22-17-2 10-22 17m86 23q12-11 12-25m-1 10q-13-2-17-12 17-2 17 12 12-14 20-9-7 10-20 9"/><path d="M74 79q7-5 14 2m34 8q16-7 24 0m25 3q12-4 18 0m71 4 12-6 6 6m95-2 12-7 7 4"/></g><g id="hab-pond-far"><path d="M0 73q31-6 65 0t71 0 88 0 107 0 69 0M18 66q30-26 58-11m60 14q25-17 45-12m104 11q25-20 52-10"/></g><g id="hab-pond-near"><path d="M0 99q30-4 65 0t66 0 66 0 66 0 66 0 71 0M39 96V63m5 33V73m-11 23V76m218 20V64m9 32V70m-17 26V76M39 68v-7m212 7v-9"/><path d="M91 84q15-6 30 0l-12 3 11 2q-17 6-29-1Zm147 8q16-6 29-1l-11 3 10 2q-17 6-28-1Zm84-10q15-6 30 0l-12 3 11 2q-17 6-29-1Z"/><path d="M111 81q-11-13 1-18 9 6 0 18-1-14 11-15-1 9-11 15Z"/></g><g id="hab-storm-far"><path d="M0 44q25 1 38-10 6-16 28-10 19-13 32 2 20-3 25 10 23-4 48 8m29 0q31-5 44-12 8-14 30-9 18-13 32 4 18 0 29 11 32-3 65 6M81 42 71 56h11l-9 13 22-19H83l6-8m211 0-9 15h12l-12 12 23-18h-12l7-9M26 57l-5 9m106-10-6 9m31-4-5 9m184-13-5 10m32-11-5 9"/></g><g id="hab-storm-near"><path d="M0 99q40-6 80 0t80 0 80 0 80 0 80 0M27 98l-5-14 14 5 7-10 7 19m82 0 6-10 13 3 9-7 8 14m80 0-9-9 16-8 15 8-2 9m85 0 8-13 14 6 5 7"/></g><g id="hab-ember-far"><path d="M0 85 48 75 74 53 104 54 131 77 159 85 194 79 220 67 244 39 270 39 311 76 356 73 400 85M90 48q-12-17 2-25m160 10q-10-13-1-20m12 21q16-16 7-25"/></g><g id="hab-ember-near"><path d="M0 99 36 94l41 5 47-3 20 6 38-7 58 4 47-5 50 6 41-5 22 4M37 94l6-17 13-8 10 12 5 16m112-2 7-17 13 7 9 13m83-4 15-12 13 6 10 12m45-4-8-12 13-7 10 10m-278 14 26-6 20 4m54 1 20 5 12-7"/><circle cx="121" cy="71" r="1.6"/><circle cx="228" cy="64" r="1.6"/><circle cx="274" cy="73" r="1.6"/></g><g id="hab-grove-far"><path d="M0 78q30-32 64-28 40 11 73 11 40-22 83-9 25 22 67 10 47-15 113 16M47 76V45l21-17 22 17v19m207 4V46l22-15 22 15v17"/></g><g id="hab-grove-near"><path d="M0 100q50-6 100 0t100 0 100 0 100 0M42 96V75h27v21m-27-12h27m-12-9v21m97 0 16-20 20 20m63 0V79h24v18m-24-10h24m54 10 14-14 17 13"/><circle cx="111" cy="82" r="5"/><path d="M111 79v6m102-8v10m-5-5h10m87-9v10m-5-5h10"/></g><g id="hab-ice-far"><path d="M0 78 42 72 62 48 71 50 95 68 124 65 150 73 194 65 220 51 235 21 248 48 283 69 317 68 345 54 371 71 400 78M226 41l9 10 8-12m-185 16 14 6 4-7"/></g><g id="hab-ice-near"><path d="M0 98q45-4 85 0t92 0 100 0 123 0M28 97l14-13 23-2 13 7-8 6-19 2m109-1 13-18 13 2 24 11-8 5m91 0 11-16 29 5 9 11m38-43v10m-5-5h10"/></g></defs></svg><div class="ribbon distant habitat-ribbon"><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="far"/></svg><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="far"/></svg></div><div class="ribbon near habitat-ribbon"><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="near"/></svg><svg viewBox="0 0 400 112" preserveAspectRatio="none"><use data-layer="near"/></svg></div>
   <div class="ribbon distant">
     <svg viewBox="0 0 400 112" preserveAspectRatio="none" aria-hidden="true"><g id="journey-ridge" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">
       <path d="M0 82 32 68 73 26 98 53 125 44 154 71 167 63 205 14 240 50 259 64 292 40 331 70 356 57 400 82M57 42l16-4 10 7 8-5m97-7 17-6 9 8 9-4m56 19 13-2 10 5"/>
@@ -380,13 +422,17 @@ body.focusing .scene[data-swim="true"] .pet-wrap.peck-hit .walker-rig {animation
 <div id="pauseLinks" hidden><a id="pausePet" href="#view-pets">Đổi pet</a><a id="pauseSettings" href="#sessionSettings">Thiết lập</a></div><span class="sr" id="pauseHint" role="status"></span>
 <button type="button" class="primary" id="start">Bắt đầu tập trung</button>
 <div class="sliderbox" id="sliderbox" hidden><div class="slider-shell" id="sliderShell"><div class="slider-fill"></div><div class="slider-label">Trượt để bỏ cuộc</div><input id="give" type="range" min="0" max="100" value="0" aria-label="Trượt để bỏ cuộc" aria-describedby="giveHint"></div><span id="giveHint" class="sr">Kéo tới cuối hoặc nhấn Enter để mở xác nhận.</span></div>
-<p class="stage-note" id="stageNote">Chỉ phiên hoàn thành mới được tính.</p></div>
+<button type="button" id="muteToggle" aria-pressed="false" aria-label="Tắt tiếng" title="Tắt tiếng" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="mute-waves" d="M15 9q3 3 0 6m2-9q6 6 0 12"/><path class="mute-x" d="m16 9 5 6m0-6-5 6"/></svg></button><p class="stage-note" id="stageNote">Chỉ phiên hoàn thành mới được tính.</p></div>
 <aside class="side" aria-label="Thiết lập và số liệu">
 <section class="card" id="sessionSettings"><span class="tag">Thiết lập</span><h2>Phiên của anh</h2><div class="time-pair"><div class="time-setting"><label for="minutes" class="time-setting-label">Tập trung</label><div class="duration"><input type="number" inputmode="numeric" id="minutes" value="25" min="5" max="120" step="1"><span>phút</span></div><div class="presets" aria-label="Thời lượng nhanh"><button type="button" data-min="15">15</button><button type="button" data-min="25" aria-pressed="true">25</button><button type="button" data-min="50">50</button></div></div><div class="time-setting">
 <label for="restMinutes" class="time-setting-label">Nghỉ</label>
 <div class="duration"><input type="number" inputmode="numeric" id="restMinutes" value="5" min="1" max="60" step="1"><span>phút</span></div>
 <div class="presets" role="group" aria-label="Thời gian nghỉ nhanh"><button type="button" data-rest-min="5" aria-pressed="true">5</button><button type="button" data-rest-min="10" aria-pressed="false">10</button><button type="button" data-rest-min="15" aria-pressed="false">15</button></div>
-</div></div><label class="audio-label" for="sound">Âm nền tùy chọn</label><select id="sound"><option value="off">Tắt âm nền</option><option value="rain">Mưa nhẹ</option><option value="waves">Sóng chậm</option><option value="white">Nhiễu trắng</option></select><p class="muted" id="audioNote">Chuông báo hết phiên bật sau khi nhấn bắt đầu.</p><button type="button" id="backToPause" class="outline" hidden>Về màn nghỉ</button></section>
+</div></div><label class="audio-label" for="weather">Cảnh thời tiết</label><select id="weather">
+<option value="seasons">Bốn mùa trong một phiên</option><option value="random">Thời tiết ngẫu nhiên</option><option value="wind">Gió và lá bay</option><option value="rain">Mưa rào</option><option value="storm">Mưa, sấm xa</option><option value="sun">Nắng</option><option value="snow">Tuyết nhẹ</option><option value="off">Tắt hiệu ứng</option></select>
+<label class="audio-label" for="sound">Âm nền tùy chọn</label><select id="sound">
+<option value="off">Tắt âm nền (vẫn báo chuông)</option><option value="scene">Tự đổi theo cảnh</option><option value="wind">Gió nhẹ</option><option value="shower">Mưa rào</option><option value="birds">Rừng chim hót</option><option value="crickets">Đêm dế</option><option value="fire">Lửa trại</option><option value="stream">Suối chảy</option><option value="waves">Sóng biển</option><option value="rain">Mưa nhẹ</option><option value="white">Nhiễu trắng</option></select>
+<p class="muted" id="audioNote">Chọn Tự đổi theo cảnh để tiếng theo thời tiết. Nút loa trong phiên tắt cả chuông và âm nền.</p><button type="button" id="backToPause" class="outline" hidden>Về màn nghỉ</button></section>
 <section class="card"><span class="tag">Nhật ký</span><h2>Tiến độ của anh</h2><div class="snapshot"><span>Phiên hôm nay</span><b id="quickToday">0</b></div><div class="snapshot"><span>Tổng phút tập trung</span><b id="quickTotal">0</b></div><div class="snapshot"><span>Chuỗi ngày</span><b id="quickStreak">0 ngày</b></div></section>
 </aside></div></section>
 <section id="view-pets" aria-labelledby="petsTitle" hidden><div class="intro"><div class="kicker"><i class="dot"></i> Bộ sưu tập</div><h1 id="petsTitle" tabindex="-1">Chọn bạn đồng hành.</h1><p id="petCaption">Hoàn thành thêm phiên để mở bạn mới.</p></div><div class="pet-filters" id="petFilters" role="group" aria-label="Lọc nhóm pet">
@@ -408,7 +454,13 @@ const fmt=n=>new Intl.NumberFormat("vi-VN").format(n);
 const dateKey=ms=>{const d=new Date(ms);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
 const fmtClock=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 const egg=hatch=>'<svg viewBox="0 0 170 160" aria-hidden="true"><path d="M85 27c25 0 47 43 47 70 0 24-19 39-47 39s-47-15-47-39c0-27 22-70 47-70Z" fill="'+(hatch?'#fff':'#111')+'" stroke="#111" stroke-width="3"/>'+(hatch?'<path d="m41 90 20 4 12-14 15 18 15-17 11 12 15-4" stroke="#111" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m42 91 19 4 12-14 15 18 15-17 11 12 16-5q4 44-45 46-42-1-43-44Z" fill="#111"/>':'<path d="M65 62q-10 13-12 26" stroke="white" stroke-width="5" stroke-linecap="round" fill="none"/>')+'</svg>';
-let data={minutes:25,restMinutes:5,selected:"chick",sound:"off",runs:[]};
+
+const SOUNDS=["off","scene","rain","waves","white","wind","shower","birds","crickets","fire","stream"];
+const WEATHER=["seasons","random","wind","rain","storm","sun","snow","off"];
+const SEASON_WEATHER=["spring","sun","wind","snow"];
+const RANDOM_WEATHER=["wind","rain","sun","snow","storm"];
+const SCENE_SOUND={spring:"birds",sun:"cicada",wind:"wind",rain:"shower",storm:"storm",snow:"winter",night:"crickets"};
+let data={minutes:25,restMinutes:5,selected:"chick",sound:"off",weather:"seasons",muted:false,runs:[]};
 let active=null,park=null,view="focus",lastStage=null,returnTo=null,storageOK=true,settingsPeek=false;
 const prefKey=KEY+":pref:",runKey=KEY+":run:",growthKey=KEY+":growth",sessionKey=KEY+":session";
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);
@@ -465,7 +517,9 @@ try{
  const old=read(KEY), prefMinutes=read(prefKey+"minutes")??old?.minutes, prefSound=read(prefKey+"sound")??old?.sound;
  data.minutes=Number.isFinite(prefMinutes)?clamp(prefMinutes):25;
  const rest=read(prefKey+"restMinutes");data.restMinutes=Number.isFinite(rest)?clampRest(rest):5;
- data.sound=["off","rain","waves","white"].includes(prefSound)?prefSound:"off";
+ data.sound=SOUNDS.includes(prefSound)?prefSound:"off";
+ const wx=read(prefKey+"weather");data.weather=WEATHER.includes(wx)?wx:"seasons";
+ data.muted=read(prefKey+"muted")===true;
  const state=storedSession(old);
  if(!pickProfile(read(growthKey))){
   const desired=state?.active?.pet??old?.selected;
@@ -476,18 +530,129 @@ try{
  if(state?.mode==="park"&&validPark(state.park)&&state.park.cohort===profile.id&&state.park.pet===profile.pet)park=state.park;
 }catch{storageFail()}
 function getCohort(a){return a.cohort??legacyId(a.pet)}
-$("minutes").value=data.minutes;$("restMinutes").value=data.restMinutes;$("sound").value=data.sound;
+$("minutes").value=data.minutes;$("restMinutes").value=data.restMinutes;$("sound").value=data.sound;$("weather").value=data.weather;
 let ctx=null,noise=null,bed=null;
-function audio(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return false;try{ctx=ctx||new A();if(ctx.state==="suspended")ctx.resume().catch(()=>{});return true;}catch{return false}}
-function stopBed(){if(!bed)return;for(const n of bed.nodes){try{if(n.stop)n.stop();n.disconnect()}catch{}}bed=null}
-function startBed(){
- stopBed();if(!active||data.sound==="off"||!ctx)return;
- try{if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
- const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),vol=ctx.createGain();src.buffer=noise;src.loop=true;f.type="lowpass";f.frequency.value={rain:1350,waves:420,white:13000}[data.sound];vol.gain.value={rain:.12,waves:.14,white:.04}[data.sound];src.connect(f).connect(vol).connect(ctx.destination);src.start();
- const nodes=[src,f,vol];if(data.sound==="waves"){const osc=ctx.createOscillator(),depth=ctx.createGain();osc.frequency.value=.18;depth.gain.value=.09;osc.connect(depth).connect(vol.gain);osc.start();nodes.push(osc,depth)}bed={nodes};
+/* Filtered noise beds; filter sweep and amplitude drift are independent. */
+const BEDS={
+ rain:["lowpass",1450,.11,.45,.025,180],waves:["lowpass",490,.115,.17,.09,210],
+ white:["lowpass",12000,.029],wind:["bandpass",730,.085,.24,.065,400],
+ shower:["lowpass",2460,.15,.23,.045,360],storm:["lowpass",1600,.14,.20,.04,310],
+ birds:["lowpass",540,.034,.18,.013,160],crickets:["bandpass",920,.024],
+ cicada:["bandpass",580,.034,.25,.012,100],winter:["lowpass",410,.042,.23,.026,185],
+ fire:["lowpass",800,.073,.38,.027,245],stream:["bandpass",1220,.14,.37,.033,350]
+};
+let master=null,airKey="",nextCue=0;
+function audio(){
+ const A=window.AudioContext||window.webkitAudioContext;
+ if(!A)return false;
+ try{
+  if(!ctx){
+   ctx=new A();master=ctx.createGain();master.gain.value=data.muted?0:1;master.connect(ctx.destination);
+  }
+  if(ctx.state!=="running"&&ctx.state!=="closed")ctx.resume().then(()=>syncAtmosphere()).catch(()=>{});
+  return true;
+ }catch{return false}
+}
+function stopBed(fade=.65){
+ if(!bed)return;
+ const old=bed,t=ctx.currentTime;bed=null;
+ old.out.gain.cancelScheduledValues(t);old.out.gain.setTargetAtTime(0,t,fade/4);
+ setTimeout(()=>{for(const n of old.nodes){try{if(n.stop)n.stop();n.disconnect()}catch{}}},Math.ceil(fade*1100));
+}
+function startBed(kind){
+ if(bed?.kind===kind)return;
+ stopBed();
+ if(!kind||!master||data.muted)return;
+ try{
+  if(!noise){noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const samples=noise.getChannelData(0);for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;}
+  const [type,hz,level,rate,depth,sweep]=BEDS[kind],src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain(),out=ctx.createGain();
+  src.buffer=noise;src.loop=true;filter.type=type;filter.frequency.value=hz;filter.Q.value=.52;gain.gain.value=level;out.gain.value=0;
+  src.connect(filter).connect(gain).connect(out).connect(master);
+  const nodes=[src,filter,gain,out];
+  if(rate){
+   const mod=ctx.createOscillator(),amp=ctx.createGain(),cut=ctx.createGain();
+   mod.frequency.value=rate;amp.gain.value=depth;cut.gain.value=sweep;mod.connect(amp).connect(gain.gain);mod.connect(cut).connect(filter.frequency);mod.start();nodes.push(mod,amp,cut);
+  }
+  src.start();out.gain.setTargetAtTime(1,ctx.currentTime,.28);bed={kind,nodes,out};
  }catch{$("audioNote").textContent="Trình duyệt chưa phát được âm nền."}
 }
-function bell(soft=false){if(!ctx||ctx.state!=="running")return;try{(soft?[659.25,783.99]:[523.25,659.25,783.99]).forEach((hz,i)=>{const t=ctx.currentTime+i*.115,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(soft ? .055 : .16,t+.018);g.gain.exponentialRampToValueAtTime(.001,t+.52);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.55)})}catch{}}
+function tone(t,f,end,dur,level,out,type="sine"){
+ const osc=ctx.createOscillator(),g=ctx.createGain();osc.type=type;
+ osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(end,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+Math.min(.04,dur*.22));
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ osc.connect(g).connect(out);osc.start(t);osc.stop(t+dur+.03);
+ osc.onended=()=>{osc.disconnect();g.disconnect()};
+}
+function cue(kind,out){
+ const t=ctx.currentTime+.02,r=Math.random();
+ if(kind==="birds"){for(let i=0;i<3;i++)tone(t+i*.13,1150+r*600+i*160,1780+r*630-i*120,.11,.019,out);return;}
+ if(kind==="crickets"||kind==="cicada"){
+   const cr=kind==="crickets",f=cr?3550+r*440:3150+r*500;
+   for(let i=0;i<(cr?5:9);i++)tone(t+i*(cr?.074:.045),f,f-280,cr?.058:.039,cr?.009:.009,out,"triangle");
+   return;
+ }
+ if(["fire","stream","shower","storm"].includes(kind)&&noise){
+  const thunder=kind==="storm",fire=kind==="fire",dur=thunder?2.25:fire?.11:.10+r*.1;
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
+  src.buffer=noise;filter.type=thunder?"lowpass":"bandpass";filter.frequency.value=thunder?114:fire?1300+r*1500:610+r*1700;filter.Q.value=thunder?.67:1.1;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(thunder?.125:fire?.039:.03,t+(thunder?.47:.013));
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);src.connect(filter).connect(g).connect(out);
+  src.start(t);src.stop(t+dur+.02);src.onended=()=>{src.disconnect();filter.disconnect();g.disconnect()};
+ }
+}
+const CUE_MS={birds:[2200,4500],crickets:[530,1480],cicada:[825,1600],fire:[465,1630],stream:[520,1300],shower:[465,1250],storm:[8300,16700]};
+function bell(soft=false){
+ if(data.muted||!master||ctx.state!=="running")return;
+ try{(soft?[659.25,783.99]:[523.25,659.25,783.99]).forEach((f,i)=>tone(ctx.currentTime+i*.115,f,f,.53,soft?.055:.16,master))}catch{}
+}
+function weatherChoice(frac){
+ if(data.weather==="off"||!active&&!park)return "off";
+ if(park)return "night";
+ if(data.weather==="seasons")return SEASON_WEATHER[Math.min(3,Math.floor(frac*4))];
+ if(data.weather!=="random")return data.weather;
+ // Deterministic per slot, so reloading does not roll the weather again.
+ const slot=Math.max(0,Math.floor((Date.now()-active.start)/50000));
+ const seed=(Math.floor(active.start/1000)^Math.imul(slot+1,2654435761))>>>0;
+ const jitter=(Math.imul(seed^(seed>>>13),2246822519)>>>0)%5;
+ return RANDOM_WEATHER[(jitter+slot)%RANDOM_WEATHER.length];
+}
+function syncAtmosphere(frac){
+ if(frac===undefined)frac=active?Math.min(1,Math.max(0,1-(active.end-Date.now())/(active.minutes*60000))):0;
+ const wx=weatherChoice(frac),scene=journeyScene;
+ if(scene.dataset.weather!==wx)scene.dataset.weather=wx;
+ if(active&&wx!=="off"){
+  const zenith=Math.sin(Math.PI*frac);
+  scene.style.setProperty("--sun-x",(30+frac*340).toFixed(1)+"px");
+  scene.style.setProperty("--sun-y",(103-75*zenith).toFixed(1)+"px");
+  scene.style.setProperty("--shadow-w",(7+13*(1-zenith)).toFixed(1)+"%");
+  scene.style.setProperty("--shadow-x",(2-frac*95).toFixed(1)+"%");
+ }
+ const live=!!active||park?.mode==="rest";
+ const auto=scene.dataset.habitat==="reef"?"waves":SCENE_SOUND[wx];
+ const sound=live&&!data.muted?(data.sound==="scene"?auto:data.sound):null;
+ startBed(sound&&sound!=="off"?sound:null);
+ const now=Date.now(),kind=bed?.kind;
+ if(airKey!==kind){airKey=kind;nextCue=now+(kind==="storm"?1250:360);}
+ const range=CUE_MS[kind];
+ if(range&&master&&ctx.state==="running"&&!document.hidden&&now>=nextCue){
+   nextCue=now+range[0]+Math.random()*(range[1]-range[0]);cue(kind,bed.out);
+ }
+}
+function setMuted(on){
+ data.muted=on;write(prefKey+"muted",on);reflectMute();
+ if(!on)audio();
+ syncAtmosphere();
+}
+function reflectMute(){
+ $("muteToggle").setAttribute("aria-pressed",String(data.muted));
+ const label=data.muted?"Bật tiếng":"Tắt tiếng";
+ $("muteToggle").setAttribute("aria-label",label);$("muteToggle").title=label;
+ if(master){
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setValueAtTime(data.muted?0:1,ctx.currentTime);
+ }
+}
 function stat(){
  const now=new Date(),days=new Set(data.runs.map(r=>dateKey(r.end))),today=dateKey(+now);
  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
@@ -541,6 +706,7 @@ function renderControls(){
  $("minutes").disabled=!!active;
  $("start").hidden=!!active||!!park;
  $("sliderbox").hidden=!active;
+ $("muteToggle").hidden=!(active||park?.mode==="rest");reflectMute();
  $("pauseActions").hidden=!sleep||resting;
  $("restExitActions").hidden=!resting;
  $("continueRun").hidden=resting;
@@ -609,8 +775,9 @@ function draw(){
  const ms=active?Math.max(0,active.end-Date.now()):park?park.mode==="rest"?Math.max(0,park.end-Date.now()):0:data.minutes*60000;
  const spent=active?Math.max(0,Math.min(active.minutes,active.minutes-ms/60000)):0;
  const frac=active?spent/active.minutes:0;
- const born=cohortMinutes>0||profile.hatched||frac>=.5||!!park;
- const phase=born?2:frac>=.18?1:0;
+ const fourSeasons=data.weather==="seasons";
+ const born=cohortMinutes>0||profile.hatched||frac>=(fourSeasons?.08:.5)||!!park;
+ const phase=born?2:frac>=(fourSeasons?.025:.18)?1:0;
  const forage=Boolean(active&&born);
  if(journeyScene.dataset.forage==="true"&&!forage)clearJourney();
  journeyScene.dataset.forage=String(forage);
@@ -646,6 +813,7 @@ function draw(){
  $("progress").setAttribute("aria-valuenow",String(progress));
  $("progress").firstElementChild.style.width=progress+"%";
  $("art").style.setProperty("--scale",String(born?scaleFor(Math.max(profile.peak,reach))+tier*.012:.8+frac*.28));
+ syncAtmosphere(frac);
 }
 function focusPauseControl(){
  if(view==="focus"&&park?.mode!=="rest"&&!$("continueRun").hidden)$("continueRun").focus();
@@ -663,7 +831,7 @@ function beginSession(){
  const start=Date.now(),min=data.minutes;
  active={id:uid(),start,end:start+min*60000,minutes:min,pet:profile.pet,cohort:profile.id};
  park=null;persistSession();
- if(audio())startBed();else $("audioNote").textContent="Trình duyệt này không hỗ trợ âm WebAudio.";
+ if(!data.muted&&!audio())$("audioNote").textContent="Trình duyệt này không hỗ trợ âm WebAudio.";
  resetSlide();renderControls();draw();$("give").focus();
 }
 function finish(a,chime){
@@ -692,7 +860,7 @@ function finish(a,chime){
 function startRest(){
  if(!park||park.mode!=="sleep")return;
  const duration=data.restMinutes;
- audio();park={...park,mode:"rest",duration,end:Date.now()+duration*60000};persistSession();renderControls();draw();$("skipRest").focus();
+ if(!data.muted)audio();park={...park,mode:"rest",duration,end:Date.now()+duration*60000};persistSession();renderControls();draw();$("skipRest").focus();
 }
 function exitRest(resume){
  if(park?.mode!=="rest")return;
@@ -759,7 +927,9 @@ $("minutes").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault
 document.querySelectorAll("[data-min]").forEach(b=>b.addEventListener("click",()=>setMinutes(b.dataset.min)));
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
 $("petJump").addEventListener("click",()=>show("pets"));
-$("sound").addEventListener("change",e=>{data.sound=e.target.value;write(prefKey+"sound",data.sound);if(active){if(data.sound==="off")stopBed();else if(audio())startBed();}});
+$("sound").addEventListener("change",e=>{data.sound=e.target.value;write(prefKey+"sound",data.sound);if((active||park?.mode==="rest")&&!data.muted&&data.sound!=="off")audio();syncAtmosphere();});
+$("weather").addEventListener("change",e=>{data.weather=e.target.value;write(prefKey+"weather",data.weather);syncAtmosphere();});
+$("muteToggle").addEventListener("click",()=>setMuted(!data.muted));
 $("start").addEventListener("click",()=>{if(!active&&!park){setMinutes($("minutes").value);beginSession()}});
 $("continueRun").addEventListener("click",beginSession);
 $("startRest").addEventListener("click",startRest);
@@ -772,6 +942,14 @@ $("restMinutes").addEventListener("change",e=>setRestMinutes(e.target.value));
 $("restMinutes").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setRestMinutes(e.target.value);$("restMinutes").blur();}});
 document.querySelectorAll("[data-rest-min]").forEach(b=>b.addEventListener("click",()=>setRestMinutes(b.dataset.restMin)));
 window.addEventListener("storage",e=>{
+ if([prefKey+"sound",prefKey+"weather",prefKey+"muted"].includes(e.key)){
+  try{
+   const v=read(e.key),key=e.key.slice(prefKey.length);
+   if(key==="muted"){data.muted=v===true;reflectMute();}
+   else {data[key]=(key==="weather"?WEATHER:SOUNDS).includes(v)?v:(key==="weather"?"seasons":"off");$(key).value=data[key];}
+   syncAtmosphere();
+  }catch{storageFail()}
+ }
  if(e.key===prefKey+"restMinutes"){
   try{const v=read(prefKey+"restMinutes");data.restMinutes=Number.isFinite(v)?clampRest(v):5;$("restMinutes").value=data.restMinutes;renderRestSetting();}catch{storageFail()}
  }
