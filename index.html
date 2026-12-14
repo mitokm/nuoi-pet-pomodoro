@@ -128,6 +128,21 @@ body.focusing .pet-wrap.peck-hit .walker-head {animation:pet-nibble .47s ease-in
 @keyframes pet-bob {0%,100%{transform:translateY(0)}50%{transform:translateY(-1.8px)}}
 @keyframes pet-tail {0%,100%{transform:rotate(-3deg)}50%{transform:rotate(5deg)}}
 @keyframes pet-nibble {0%,100%{transform:rotate(0)}41%{transform:translateY(3px) rotate(13deg)}}
+#restExitActions {
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;
+  max-width:min(100%,410px);margin-top:clamp(3px,1.2dvh,11px);
+}
+#restExitActions button {
+  border:1px solid #707070;border-radius:100px;min-height:44px;
+  padding:7px 13px;font-size:clamp(.79rem,2.8vw,.95rem);
+  line-height:1.24;font-weight:770;
+}
+#skipRest {background:#fff;color:#111}
+#restHome {background:#111;color:#fff}
+#restExitActions button:focus-visible {outline:2px solid #fff;outline-offset:3px}
+@media(max-height:390px) and (orientation:landscape){
+  #restExitActions {flex-wrap:nowrap}
+}
 </style>
 </head>
 <body>
@@ -159,6 +174,10 @@ body.focusing .pet-wrap.peck-hit .walker-head {animation:pet-nibble .47s ease-in
 <div class="clock" id="clock" role="timer" aria-label="Thời gian còn lại">25:00</div>
 <div class="progress" id="progress" role="progressbar" aria-label="Tiến độ phiên" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 <div id="pauseActions" hidden><button type="button" id="continueRun">Tiếp phiên</button><button type="button" id="startRest">Nghỉ 5 phút</button></div>
+<div id="restExitActions" role="group" aria-label="Kết thúc nghỉ sớm" hidden>
+<button type="button" id="skipRest">Bỏ nghỉ, tiếp phiên ngay</button>
+<button type="button" id="restHome">Về màn chính</button>
+</div>
 <div id="pauseLinks" hidden><a id="pausePet" href="#view-pets">Đổi pet</a><a id="pauseSettings" href="#sessionSettings">Thiết lập</a></div><span class="sr" id="pauseHint" role="status"></span>
 <button type="button" class="primary" id="start">Bắt đầu tập trung</button>
 <div class="sliderbox" id="sliderbox" hidden><div class="slider-shell" id="sliderShell"><div class="slider-fill"></div><div class="slider-label">Trượt để bỏ cuộc</div><input id="give" type="range" min="0" max="100" value="0" aria-label="Trượt để bỏ cuộc" aria-describedby="giveHint"></div><span id="giveHint" class="sr">Kéo tới cuối hoặc nhấn Enter để mở xác nhận.</span></div>
@@ -315,6 +334,7 @@ function renderControls(){
  $("start").hidden=!!active||!!park;
  $("sliderbox").hidden=!active;
  $("pauseActions").hidden=!sleep||resting;
+ $("restExitActions").hidden=!resting;
  $("continueRun").hidden=resting;
  $("startRest").hidden=!sleep||park.mode!=="sleep";
  $("pauseLinks").hidden=!sleep||resting;
@@ -405,7 +425,15 @@ function finish(a,chime){
 function startRest(){
  if(!park||park.mode!=="sleep")return;
  const duration=data.restMinutes;
- audio();park={...park,mode:"rest",duration,end:Date.now()+duration*60000};persistSession();renderControls();draw();
+ audio();park={...park,mode:"rest",duration,end:Date.now()+duration*60000};persistSession();renderControls();draw();$("skipRest").focus();
+}
+function exitRest(resume){
+ if(park?.mode!=="rest")return;
+ park=null;
+ if(resume){beginSession();return}
+ persistSession();
+ show("focus",false);
+ $("start").focus();
 }
 function tick(chime=true){
  if(active&&Date.now()>=active.end)finish(active,chime);
@@ -468,6 +496,8 @@ $("sound").addEventListener("change",e=>{data.sound=e.target.value;write(prefKey
 $("start").addEventListener("click",()=>{if(!active&&!park){setMinutes($("minutes").value);beginSession()}});
 $("continueRun").addEventListener("click",beginSession);
 $("startRest").addEventListener("click",startRest);
+$("skipRest").addEventListener("click",()=>exitRest(true));
+$("restHome").addEventListener("click",()=>exitRest(false));
 $("pausePet").addEventListener("click",e=>{e.preventDefault();show("pets")});
 $("pauseSettings").addEventListener("click",e=>{e.preventDefault();if(!park||park.mode==="rest")return;settingsPeek=true;renderControls();draw();$("restMinutes").focus();});
 $("backToPause").addEventListener("click",()=>{settingsPeek=false;renderControls();draw();focusPauseControl();});
